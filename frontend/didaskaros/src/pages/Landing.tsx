@@ -48,7 +48,7 @@ import shotPainel from "../assets/landing/app-painel.jpg";
 import shotGerarGrade from "../assets/landing/app-gerar-grade.jpg";
 import shotMobile from "../assets/landing/screen-mobile.png";
 
-/* ---------------- header ---------------- */
+// header
 const LINKS_NAV = [
   { id: "problemas", rotulo: "Problemas" },
   { id: "solucao", rotulo: "Solução" },
@@ -111,7 +111,7 @@ function Header() {
             Demonstração
           </a>
           <Link
-            to="/painel"
+            to="/login"
             className="group inline-flex items-center gap-1.5 rounded-xl bg-ink px-4 py-2 text-sm font-semibold text-white shadow-float shine-on-hover transition-all hover:-translate-y-0.5 hover:bg-brand"
           >
             Entrar
@@ -123,7 +123,7 @@ function Header() {
   );
 }
 
-/* ---------------- print do app numa janela de navegador ---------------- */
+// print do app numa janela de navegador
 function JanelaApp({ src, alt, url, eager }: { src: string; alt: string; url: string; eager?: boolean }) {
   return (
     <div className="janela-app overflow-hidden rounded-2xl border border-border/80 bg-white shadow-float ring-1 ring-ink/5">
@@ -146,17 +146,17 @@ function JanelaApp({ src, alt, url, eager }: { src: string; alt: string; url: st
   );
 }
 
-/* ---------------- print do app mobile dentro de um celular ---------------- */
+// print do app mobile dentro de um celular
 function Celular({ src, alt }: { src: string; alt: string }) {
   return (
     <div className="relative mx-auto w-full max-w-[290px]">
-      {/* Botões laterais */}
+      {/* botoes da lateral */}
       <span className="absolute -left-[3px] top-[22%] h-10 w-[3px] rounded-l-sm bg-[#1f2330]" />
       <span className="absolute -left-[3px] top-[32%] h-16 w-[3px] rounded-l-sm bg-[#1f2330]" />
       <span className="absolute -right-[3px] top-[28%] h-20 w-[3px] rounded-r-sm bg-[#1f2330]" />
       <div className="rounded-[2.75rem] bg-gradient-to-b from-[#2a2f3d] to-[#141720] p-[10px] shadow-float ring-1 ring-ink/20">
         <div className="relative overflow-hidden rounded-[2.1rem] bg-white">
-          {/* Câmera frontal */}
+          {/* camera */}
           <span className="absolute left-1/2 top-[7px] z-10 h-3 w-3 -translate-x-1/2 rounded-full bg-[#0b0d12] ring-2 ring-[#1f2330]" />
           <img src={src} alt={alt} width={1041} height={2235} loading="lazy" className="block w-full" />
         </div>
@@ -165,7 +165,7 @@ function Celular({ src, alt }: { src: string; alt: string }) {
   );
 }
 
-/* ---------------- inclinacao 3D seguindo o mouse ---------------- */
+// inclinacao 3D seguindo o mouse
 type EstadoTilt = { rx: number; ry: number; mx: number; my: number; s: number };
 const TILT_REPOUSO: EstadoTilt = { rx: 0, ry: 0, mx: 0.5, my: 0.5, s: 0 };
 
@@ -268,14 +268,14 @@ function Palavras({ texto, inicio = 0, className = "" }: { texto: string; inicio
   );
 }
 
-/* ---------------- hero ---------------- */
+// hero
 function Hero() {
   return (
     <section
       id="top"
       className="grao relative isolate overflow-hidden pt-36 pb-24 sm:pt-40 lg:pt-44"
     >
-      {/* background */}
+      {/* fundo */}
       <div className="absolute inset-0 -z-10 bg-hero-glow" />
       <div className="absolute inset-0 -z-10 grid-bg [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />
       <div className="absolute -top-32 left-1/2 -z-10 h-[600px] w-[1000px] -translate-x-1/2 rounded-full bg-brand/15 blur-3xl" />
@@ -330,7 +330,7 @@ function Hero() {
           </ul>
         </div>
 
-        {/* mockup */}
+        {/* print do sistema */}
         <div className="relative">
           <div className="pointer-events-none absolute -inset-10 -z-10 rounded-[2rem] bg-gradient-brand opacity-20 blur-3xl" />
           <div className="hero-rolagem">
@@ -339,7 +339,7 @@ function Hero() {
                 <Inclinavel>
                   <JanelaApp src={shotGrades} alt="Grade horária gerada no Didáskaros" url="didaskaros.app/grades" eager />
                   <div className="tilt-brilho pointer-events-none absolute inset-0 rounded-2xl" />
-                  {/* chips flutuantes: ficam "à frente" da janela ao inclinar */}
+                  {/* etiquetas q ficam na frente da janela qnd inclina */}
                   <div className="tilt-camada pointer-events-none absolute -left-6 bottom-[30%] hidden sm:block">
                     <div className="flex items-center gap-2 rounded-xl border border-white bg-white/95 px-3.5 py-2.5 text-xs font-semibold text-ink shadow-float ring-1 ring-ink/5 animate-float-slow">
                       <span className="h-2 w-2 rounded-full bg-success animate-pulse-ring" />
@@ -359,7 +359,7 @@ function Hero() {
         </div>
       </div>
 
-      {/* logos/trust */}
+      {/* logos */}
       <div className="mx-auto mt-20 max-w-5xl px-6">
         <p className="text-center text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
           Construído para a realidade do Centro Paula Souza
@@ -375,7 +375,7 @@ function Hero() {
   );
 }
 
-/* ---------------- titulo das secoes ---------------- */
+// titulo das secoes
 function SectionEyebrow({
   eyebrow,
   title,
@@ -417,7 +417,7 @@ function SectionEyebrow({
   );
 }
 
-/* ---------------- problemas ---------------- */
+// problemas
 function Problems() {
   const items = [
     { icon: AlertTriangle, title: "Conflitos de Horários", desc: "Sobreposições entre disciplinas, salas e professores." },
@@ -430,7 +430,7 @@ function Problems() {
   return (
     <section id="problemas" className="relative py-28">
       <div className="mx-auto grid max-w-7xl gap-12 px-6 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
-        {/* Título fica parado enquanto a lista passa */}
+        {/* titulo fica parado enquanto a lista passa */}
         <div className="lg:sticky lg:top-32 lg:self-start">
           <SectionEyebrow
             esquerda
@@ -472,7 +472,7 @@ function Problems() {
   );
 }
 
-/* ---------------- solucao / timeline ---------------- */
+// solucao / timeline
 function Solution() {
   const steps = [
     { title: "Disponibilidade", desc: "Professor informa janelas e restrições." },
@@ -517,7 +517,7 @@ function Solution() {
   );
 }
 
-/* ---------------- funcionalidades ---------------- */
+// funcionalidades
 /* mini-interfaces feitas em codigo pros blocos maiores do bento */
 const GRADE_DEMO = [
   ["PW", "BD", "ES", "MAT", "PW"],
@@ -759,7 +759,7 @@ function Features() {
   );
 }
 
-/* ---------------- diferencial CPS (parte escura) ---------------- */
+// diferencial CPS (parte escura)
 function CPSDifferential() {
   const items = [
     "Prioridade para professores indeterminados",
@@ -803,7 +803,7 @@ function CPSDifferential() {
   );
 }
 
-/* ---------------- vista explodida: as telas se separam qnd rola ---------------- */
+// vista explodida: as telas se separam qnd rola
 const CAMADAS_EXPLOSAO = [
   { img: shotProfessores, url: "didaskaros.app/professores", etapa: "1 · Disponibilidade", nome: "Professores informam a disponibilidade", z: "0px" },
   { img: shotGerarGrade, url: "didaskaros.app/gerar-grade", etapa: "2 · Geração", nome: "O motor monta a grade com as regras CPS", z: "150px" },
@@ -903,7 +903,7 @@ function Explosao() {
           </div>
         </div>
 
-        {/* Controles do carrossel: só aparecem depois que as telas se abrem */}
+        {/* botoes do carrossel, so aparecem dps q as telas abrem */}
         <div className="explosao-controles mt-10 flex flex-col items-center gap-4 sm:mt-14" aria-hidden={!aberto}>
           <p key={ativa} className="explosao-nome text-center text-sm font-semibold text-ink sm:text-base">
             <span className="text-brand">{CAMADAS_EXPLOSAO[ativa].etapa}</span>
@@ -954,7 +954,7 @@ function Explosao() {
   );
 }
 
-/* ---------------- mockups alternados ---------------- */
+// mockups alternados
 function Mockups() {
   const rows = [
     {
@@ -1061,7 +1061,7 @@ function Mockups() {
               </div>
               <div className="reveal relative">
                 <div className="pointer-events-none absolute -inset-6 -z-10 rounded-3xl bg-gradient-brand opacity-15 blur-2xl" />
-                {/* Gira em 3D acompanhando a rolagem; o lado define para onde aponta */}
+                {/* gira em 3D junto com a rolagem, o lado diz pra onde aponta */}
                 <div data-rolagem className="rola-3d" style={{ "--lado": r.reverse ? 1 : -1 } as React.CSSProperties}>
                   {r.portrait ? (
                     <Inclinavel max={10} className="mx-auto max-w-[290px]">
@@ -1086,7 +1086,7 @@ function Mockups() {
   );
 }
 
-/* ---------------- beneficios (contadores) ---------------- */
+// beneficios (contadores)
 function Benefits() {
   const stats = [
     { value: 92, suffix: "%", label: "Menos conflitos acadêmicos" },
@@ -1123,7 +1123,7 @@ function Benefits() {
   );
 }
 
-/* ---------------- publico-alvo ---------------- */
+// publico-alvo
 function Audiences() {
   const items = [
     { icon: GraduationCap, role: "Professor", desc: "Informe disponibilidade, acompanhe sua grade e receba avisos." },
@@ -1157,7 +1157,7 @@ function Audiences() {
   );
 }
 
-/* ---------------- tecnologias ---------------- */
+// tecnologias
 function TechStack() {
   const groups = [
     {
@@ -1214,7 +1214,7 @@ function TechStack() {
   );
 }
 
-/* ---------------- faq ---------------- */
+// faq
 function FAQ() {
   const faqs = [
     {
@@ -1246,7 +1246,7 @@ function FAQ() {
 
   return (
     <section id="faq" className="relative overflow-hidden py-28">
-      {/* decorative blobs */}
+      {/* manchas de cor no fundo */}
       <div className="pointer-events-none absolute -left-32 top-20 -z-10 h-80 w-80 rounded-full bg-brand/20 blur-3xl animate-blob" />
       <div className="pointer-events-none absolute -right-24 bottom-10 -z-10 h-96 w-96 rounded-full bg-brand-accent/25 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} />
 
@@ -1266,7 +1266,7 @@ function FAQ() {
                 className="reveal group relative overflow-hidden rounded-2xl border border-border bg-white transition-all duration-500 hover:border-brand/40 hover:shadow-float"
                 style={{ transitionDelay: `${i * 60}ms` }}
               >
-                {/* glow accent */}
+                {/* brilho */}
                 <div
                   className={`pointer-events-none absolute inset-x-0 -top-px h-px bg-gradient-to-r from-transparent via-brand to-transparent transition-opacity duration-500 ${isOpen ? "opacity-100" : "opacity-0 group-hover:opacity-60"
                     }`}
@@ -1330,7 +1330,7 @@ function FAQ() {
   );
 }
 
-/* ---------------- cta final ---------------- */
+// cta final
 function FinalCTA() {
   return (
     <section id="cta" className="relative overflow-hidden py-28">
@@ -1374,7 +1374,7 @@ function FinalCTA() {
   );
 }
 
-/* ---------------- footer ---------------- */
+// footer
 function Footer() {
   return (
     <footer className="border-t border-border bg-white">
@@ -1441,7 +1441,7 @@ function FooterCol({ title, links }: { title: string; links: string[] }) {
   );
 }
 
-/* ---------------- botao de voltar pro topo ---------------- */
+// botao de voltar pro topo
 function VoltarAoTopo() {
   const [visivel, setVisivel] = useState(false);
   useEffect(() => {
@@ -1464,7 +1464,7 @@ function VoltarAoTopo() {
   );
 }
 
-/* ---------------- pagina ---------------- */
+// pagina
 export default function Landing() {
   useReveal();
   useEfeitosLanding();

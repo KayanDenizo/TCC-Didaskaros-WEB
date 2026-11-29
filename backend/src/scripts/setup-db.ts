@@ -109,7 +109,7 @@ for (const [codigo, turno, alunos, cargas] of turmas) {
   const id = await inserir("INSERT INTO turma (escola_id, curso_id, codigo, turno, qtd_alunos) VALUES (?, ?, ?, ?, ?)", [unidade, cursoId, codigo, turno, alunos]);
   turma[codigo] = id;
   for (const [sigla, aulas, professor] of cargas) {
-    await inserir("INSERT INTO carga_horaria VALUES (?, ?, ?, ?)", [id, disc[sigla], aulas, professor ? prof[professor] : null]);
+    await inserir("INSERT INTO turma_disciplina_professor VALUES (?, ?, ?, ?)", [id, disc[sigla], aulas, professor ? prof[professor] : null]);
   }
 }
 
@@ -122,7 +122,9 @@ for (const [rm, cpf, nome, codigo] of [
   ["24050", "71428793860", "Thiago Martins", "2INFO"],
 ]) {
   const email = `${nome.toLowerCase().normalize("NFD").replace(/[^a-z ]/g, "").replace(" ", ".")}@etec.sp.gov.br`;
-  await inserir("INSERT INTO aluno (escola_id, turma_id, rm, cpf, nome, email) VALUES (?, ?, ?, ?, ?, ?)", [unidade, turma[codigo], rm, cpf, nome, email]);
+  const aluno = await inserir("INSERT INTO aluno (escola_id, rm, cpf, nome, email) VALUES (?, ?, ?, ?, ?)", [unidade, rm, cpf, nome, email]);
+  // relacionamento Pertence (turma_aluno): o aluno pode estar em mais de uma turma
+  await inserir("INSERT INTO turma_aluno (turma_id, aluno_id) VALUES (?, ?)", [turma[codigo], aluno]);
 }
 
 await conn.end();

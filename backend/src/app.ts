@@ -5,6 +5,7 @@ import { errorHandler } from "./http.js";
 import { disciplinasRouter, professoresRouter, salasRouter, turmasRouter } from "./routes/cadastros.js";
 import { gradesRouter } from "./routes/grades.js";
 import { painelRouter } from "./routes/painel.js";
+import { recuperarSenhaRouter } from "./recuperar-senha.js";
 
 export const app = express();
 
@@ -15,6 +16,7 @@ app.get("/api/health", (_req, res) => {
   res.json({ ok: true });
 });
 
+app.use("/api/auth/recuperar-senha", recuperarSenhaRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/painel", requireAuth, painelRouter);
 app.use("/api/disciplinas", requireAuth, disciplinasRouter);

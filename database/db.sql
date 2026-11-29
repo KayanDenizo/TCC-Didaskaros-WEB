@@ -6,17 +6,17 @@ CREATE TABLE escola (
   id           INT AUTO_INCREMENT PRIMARY KEY,
   cod_escola   VARCHAR(10),
   tipo         ENUM('ETEC','FATEC') NOT NULL,
-  nome         VARCHAR(120) NOT NULL,
+  nome         VARCHAR(100) NOT NULL,
   municipio    VARCHAR(80)  NOT NULL,
-  email        VARCHAR(160),
-  telefone     VARCHAR(20),
+  email        VARCHAR(100),
+  telefone     VARCHAR(15),
   UNIQUE KEY uq_escola (tipo, nome, municipio)
 );
 
 CREATE TABLE curso (
   id         INT AUTO_INCREMENT PRIMARY KEY,
   escola_id  INT NOT NULL,
-  nome       VARCHAR(120) NOT NULL,
+  nome       VARCHAR(100) NOT NULL,
   UNIQUE KEY uq_curso (escola_id, nome),
   FOREIGN KEY (escola_id) REFERENCES escola(id)
 );
@@ -25,12 +25,12 @@ CREATE TABLE professor (
   id              INT AUTO_INCREMENT PRIMARY KEY,
   escola_id       INT NOT NULL,
   cod_professor   VARCHAR(20),
-  nome            VARCHAR(120) NOT NULL,
+  nome            VARCHAR(100) NOT NULL,
   cpf             CHAR(11),
-  email           VARCHAR(160) NOT NULL,
-  telefone        VARCHAR(20),
-  senha_hash      VARCHAR(100),
-  pontuacao_cps   DECIMAL(7,2) NOT NULL DEFAULT 0,
+  email           VARCHAR(100) NOT NULL,
+  telefone        VARCHAR(15),
+  senha_hash      VARCHAR(255),
+  pontuacao_cps   DECIMAL(6,2) NOT NULL DEFAULT 0,
   -- Deliberacao CEETEPS 23/2015: indeterminado escolhe aula antes do determinado
   contrato        ENUM('INDETERMINADO','DETERMINADO') NOT NULL DEFAULT 'INDETERMINADO',
   UNIQUE KEY uq_professor_email (escola_id, email),
@@ -42,7 +42,7 @@ CREATE TABLE professor (
 CREATE TABLE disciplina (
   id                 INT AUTO_INCREMENT PRIMARY KEY,
   escola_id          INT NOT NULL,
-  nome               VARCHAR(80) NOT NULL,
+  nome               VARCHAR(100) NOT NULL,
   sigla              VARCHAR(12) NOT NULL,
   exige_laboratorio  BOOLEAN NOT NULL DEFAULT FALSE,
   UNIQUE KEY uq_disciplina (escola_id, nome),
@@ -64,20 +64,28 @@ CREATE TABLE turma (
 CREATE TABLE aluno (
   id          INT AUTO_INCREMENT PRIMARY KEY,
   escola_id   INT NOT NULL,
-  turma_id    INT NULL,
-  rm          VARCHAR(10)  NOT NULL,
+  rm          VARCHAR(5)   NOT NULL,
   cpf         CHAR(11)     NOT NULL UNIQUE,
-  nome        VARCHAR(120) NOT NULL,
-  email       VARCHAR(160) NOT NULL,
-  senha_hash  VARCHAR(100),
+  nome        VARCHAR(100) NOT NULL,
+  email       VARCHAR(100) NOT NULL,
+  senha_hash  VARCHAR(255),
   UNIQUE KEY uq_aluno_rm (escola_id, rm),
   UNIQUE KEY uq_aluno_email (escola_id, email),
-  FOREIGN KEY (escola_id) REFERENCES escola(id),
-  FOREIGN KEY (turma_id)  REFERENCES turma(id) ON DELETE SET NULL
+  FOREIGN KEY (escola_id) REFERENCES escola(id)
 );
 
--- leciona (professor x turma x disciplina)
-CREATE TABLE carga_horaria (
+-- Turma_Aluno (relacionamento Pertence, N:N): em quais turmas o aluno esta
+CREATE TABLE turma_aluno (
+  turma_id  INT NOT NULL,
+  aluno_id  INT NOT NULL,
+  PRIMARY KEY (turma_id, aluno_id),
+  FOREIGN KEY (turma_id) REFERENCES turma(id) ON DELETE CASCADE,
+  FOREIGN KEY (aluno_id) REFERENCES aluno(id) ON DELETE CASCADE
+);
+
+-- Turma_Disciplina_Professor (relacionamento Leciona): quantas aulas semanais
+-- cada disciplina tem na turma e qual professor da (professor opcional ate ser definido)
+CREATE TABLE turma_disciplina_professor (
   turma_id        INT NOT NULL,
   disciplina_id   INT NOT NULL,
   aulas_semanais  TINYINT NOT NULL,
@@ -107,8 +115,28 @@ CREATE TABLE coordenador (
   nivel_acesso        ENUM('COORDENADOR','ADMIN') NOT NULL DEFAULT 'COORDENADOR',
   observacoes         VARCHAR(500),
   criado_em           TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  -- qnd a senha muda, token emitido antes disso para de valer
+  senha_alterada_em   TIMESTAMP NULL DEFAULT NULL,
   FOREIGN KEY (escola_id) REFERENCES escola(id),
   FOREIGN KEY (curso_id)  REFERENCES curso(id)
+);
+
+-- pedidos de "esqueci minha senha" (RF014). o codigo de 6 digitos e o token nunca ficam
+-- salvos puros, so o hash. tentativas conta os codigos errados, com 5 o pedido trava
+CREATE TABLE recuperacao_senha (
+  id              INT AUTO_INCREMENT PRIMARY KEY,
+  coordenador_id  INT NOT NULL,
+  codigo_hash     CHAR(64) NOT NULL,
+  tentativas      TINYINT NOT NULL DEFAULT 0,
+  expira_em       DATETIME NOT NULL,
+  verificado_em   DATETIME NULL,
+  token_hash      CHAR(64) NULL,
+  usado_em        DATETIME NULL,
+  ip              VARCHAR(45),
+  criado_em       TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_recuperacao_token (token_hash),
+  INDEX ix_recuperacao_coord (coordenador_id, usado_em),
+  FOREIGN KEY (coordenador_id) REFERENCES coordenador(id) ON DELETE CASCADE
 );
 
 CREATE TABLE sala (

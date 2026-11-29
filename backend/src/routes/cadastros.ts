@@ -48,25 +48,29 @@ function crudSimples<S extends z.ZodObject>(tabela: string, colunas: Record<keyo
   return r;
 }
 
+export const disciplinaSchema = z.object({
+  nome: z.string().trim().min(2).max(100),
+  sigla: z.string().trim().min(1).max(12),
+  exigeLaboratorio: z.boolean(),
+});
+
+export const salaSchema = z.object({
+  nome: z.string().trim().min(1).max(40),
+  tipo: z.enum(["SALA", "LABORATORIO"]),
+  capacidade: z.number().int().positive(),
+});
+
 export const disciplinasRouter = crudSimples(
   "disciplina",
   { nome: "nome", sigla: "sigla", exigeLaboratorio: "exige_laboratorio" },
-  z.object({
-    nome: z.string().trim().min(2),
-    sigla: z.string().trim().min(1).max(12),
-    exigeLaboratorio: z.boolean(),
-  }),
+  disciplinaSchema,
   "nome",
 );
 
 export const salasRouter = crudSimples(
   "sala",
   { nome: "nome", tipo: "tipo", capacidade: "capacidade" },
-  z.object({
-    nome: z.string().trim().min(1).max(40),
-    tipo: z.enum(["SALA", "LABORATORIO"]),
-    capacidade: z.number().int().positive(),
-  }),
+  salaSchema,
   "tipo, nome",
 );
 
@@ -75,11 +79,11 @@ export const salasRouter = crudSimples(
 const slot = z.object({ turno: z.enum(TURNOS), dia: z.number().int().min(0).max(4), ordem: z.number().int().min(0).max(9) });
 const hora = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Hora inválida (use HH:MM).");
 
-const professorSchema = z.object({
-  nome: z.string().trim().min(3),
-  email: z.string().email(),
-  telefone: z.string().optional().default(""),
-  pontuacaoCps: z.number().min(0).default(0),
+export const professorSchema = z.object({
+  nome: z.string().trim().min(3).max(100),
+  email: z.string().email().max(100),
+  telefone: z.string().max(15).optional().default(""),
+  pontuacaoCps: z.number().min(0).max(9999.99).default(0),
   contrato: z.enum(["INDETERMINADO", "DETERMINADO"]).default("INDETERMINADO"),
   disciplinaIds: z.array(z.number().int()).default([]),
   indisponibilidades: z.array(slot).default([]),
@@ -103,6 +107,12 @@ async function garantirDaUnidade(tabela: keyof typeof INVALIDOS, ids: number[], 
   if (rows.length !== new Set(ids).size) throw new HttpError(400, INVALIDOS[tabela]);
 }
 
+/** horario indisponivel nao pode ser "preferido" tb, a indisponibilidade ganha */
+export function preferenciasValidas(d: Pick<z.infer<typeof professorSchema>, "indisponibilidades" | "preferencias">) {
+  const indisp = new Set(d.indisponibilidades.map((s) => `${s.turno}:${s.dia}:${s.ordem}`));
+  return d.preferencias.filter((s) => !indisp.has(`${s.turno}:${s.dia}:${s.ordem}`));
+}
+
 async function salvarVinculosProfessor(id: number, d: z.infer<typeof professorSchema>, unidadeId: number, conn: Conn) {
   await garantirDaUnidade("disciplina", d.disciplinaIds, unidadeId, conn);
   await exec("DELETE FROM habilitacao WHERE professor_id = ?", [id], conn);
@@ -118,9 +128,7 @@ async function salvarVinculosProfessor(id: number, d: z.infer<typeof professorSc
       [d.indisponibilidades.map((s) => [id, s.turno, s.dia, s.ordem])], conn,
     );
   }
-  // horario indisponivel nao pode ser "preferido" tb, a indisponibilidade ganha
-  const indisp = new Set(d.indisponibilidades.map((s) => `${s.turno}:${s.dia}:${s.ordem}`));
-  const prefs = d.preferencias.filter((s) => !indisp.has(`${s.turno}:${s.dia}:${s.ordem}`));
+  const prefs = preferenciasValidas(d);
   if (prefs.length) {
     await exec(
       "INSERT IGNORE INTO preferencia (professor_id, turno, dia, ordem, tipo) VALUES ?",
@@ -204,9 +212,9 @@ professoresRouter.delete("/:id", async (req, res) => {
 
 // turmas (com carga horaria)
 
-const turmaSchema = z.object({
+export const turmaSchema = z.object({
   codigo: z.string().trim().min(1).max(12),
-  curso: z.string().trim().min(2),
+  curso: z.string().trim().min(2).max(100),
   turno: z.enum(TURNOS),
   qtdAlunos: z.number().int().positive(),
   cargas: z.array(z.object({
@@ -226,10 +234,10 @@ export async function idCurso(escolaId: number, nome: string, conn: Conn) {
 async function salvarCargas(turmaId: number, d: z.infer<typeof turmaSchema>, unidadeId: number, conn: Conn) {
   await garantirDaUnidade("disciplina", d.cargas.map((c) => c.disciplinaId), unidadeId, conn);
   await garantirDaUnidade("professor", d.cargas.flatMap((c) => (c.professorId ? [c.professorId] : [])), unidadeId, conn);
-  await exec("DELETE FROM carga_horaria WHERE turma_id = ?", [turmaId], conn);
+  await exec("DELETE FROM turma_disciplina_professor WHERE turma_id = ?", [turmaId], conn);
   if (d.cargas.length) {
     await exec(
-      "INSERT INTO carga_horaria (turma_id, disciplina_id, aulas_semanais, professor_id) VALUES ?",
+      "INSERT INTO turma_disciplina_professor (turma_id, disciplina_id, aulas_semanais, professor_id) VALUES ?",
       [d.cargas.map((c) => [turmaId, c.disciplinaId, c.aulasSemanais, c.professorId])], conn,
     );
   }
@@ -247,7 +255,7 @@ turmasRouter.get("/", async (req, res) => {
   );
   const cargas = await select<{ turmaId: number; disciplinaId: number; aulasSemanais: number; professorId: number | null }>(
     `SELECT c.turma_id AS turmaId, c.disciplina_id AS disciplinaId, c.aulas_semanais AS aulasSemanais, c.professor_id AS professorId
-     FROM carga_horaria c JOIN turma t ON t.id = c.turma_id WHERE t.escola_id = ?`, [unidade],
+     FROM turma_disciplina_professor c JOIN turma t ON t.id = c.turma_id WHERE t.escola_id = ?`, [unidade],
   );
   res.json(turmas.map((t) => ({
     ...t,

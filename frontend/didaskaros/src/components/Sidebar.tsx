@@ -80,7 +80,7 @@ export function Sidebar() {
         ))}
       </nav>
 
-      {/* Conta: no rodapé, onde o olho procura */}
+      {/* conta fica no rodape */}
       <div className="m-3 rounded-2xl bg-white/[0.05] ring-1 ring-inset ring-white/[0.07] p-2.5">
         <div className="flex items-center gap-2.5 px-1">
           <div className="relative w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center text-white text-xs font-bold shrink-0">
@@ -91,7 +91,7 @@ export function Sidebar() {
             <p className="text-white text-[12px] font-semibold leading-tight truncate">{usuario?.nome}</p>
             <p className="text-white/45 text-[10px] leading-tight truncate mt-0.5">{usuario?.unidade}</p>
           </div>
-          <button onClick={() => { sair(); window.location.assign("/painel"); }} title="Sair" aria-label="Sair"
+          <button onClick={() => { sair(); window.location.assign("/login"); }} title="Sair" aria-label="Sair"
             className="grid h-8 w-8 place-items-center rounded-lg text-white/45 transition-colors hover:bg-white/10 hover:text-white">
             <Icons.LogOut />
           </button>

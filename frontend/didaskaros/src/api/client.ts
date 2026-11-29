@@ -21,10 +21,11 @@ api.interceptors.request.use((config) => {
 });
 
 api.interceptors.response.use(undefined, (err) => {
-  // sessao expirou: limpa e volta pro login
-  if (err.response?.status === 401 && token.get()) {
+  // sessao expirou no meio do uso: limpa e volta pro login avisando. as rotas /auth tratam o 401 na propria tela
+  const rotaDeAuth = String(err.config?.url ?? "").startsWith("/auth/");
+  if (err.response?.status === 401 && token.get() && !rotaDeAuth) {
     token.clear();
-    window.location.assign("/painel");
+    window.location.assign("/login?sessao=expirada");
   }
   return Promise.reject(err);
 });
@@ -36,4 +37,9 @@ export function mensagemErro(err: unknown): string {
     if (!err.response) return "Não foi possível falar com o servidor. O backend está rodando?";
   }
   return "Algo deu errado. Tente novamente.";
+}
+
+/** campo do formulario q a api apontou como errado (vem junto com a msg), se tiver */
+export function campoDoErro(err: unknown): string | undefined {
+  return axios.isAxiosError(err) ? err.response?.data?.campo : undefined;
 }

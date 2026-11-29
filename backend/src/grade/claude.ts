@@ -19,6 +19,16 @@ const RespostaSchema = z.object({
   observacoes: z.string(),
 });
 
+/**
+ * so o json schema da resposta, sem o `parse` do SDK. se o SDK fizer o parse, resposta cortada (max_tokens),
+ * recusa ou json invalido estouram la dentro com erro generico, antes da gente tratar e tentar de novo.
+ * o parse e a validacao sao feitos aqui embaixo
+ */
+function formatoJson<T extends z.ZodType>(schema: T) {
+  const { parse: _, ...formato } = zodOutputFormat(schema);
+  return formato;
+}
+
 const SYSTEM = `Você monta grades horárias semanais para unidades do Centro Paula Souza (ETECs e FATECs).
 
 Você recebe, em JSON, todas as turmas de um turno com a carga horária de cada disciplina, os professores e as salas.
@@ -131,7 +141,7 @@ export async function gerarComClaude(
           max_tokens: 64000,
           system: SYSTEM,
           messages,
-          output_config: { effort: env.claudeEffort, format: zodOutputFormat(RespostaSchema) },
+          output_config: { effort: env.claudeEffort, format: formatoJson(RespostaSchema) },
           // se o modelo recusar por engano (falso positivo de seguranca) a api tenta de novo com o modelo reserva
           betas: ["server-side-fallback-2026-07-01"],
           fallbacks: "default",
@@ -245,7 +255,7 @@ export async function ajustarComClaude(
           max_tokens: 64000,
           system: SYSTEM_AJUSTE,
           messages,
-          output_config: { effort: env.claudeEffort, format: zodOutputFormat(AjusteSchema) },
+          output_config: { effort: env.claudeEffort, format: formatoJson(AjusteSchema) },
           betas: ["server-side-fallback-2026-07-01"],
           fallbacks: "default",
         })

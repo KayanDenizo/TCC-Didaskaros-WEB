@@ -7,8 +7,8 @@ export const CATEGORIAS = [
   "Assistente de Coordenação",
 ];
 export const NIVEIS_ACESSO = [
-  { value: "COORDENADOR", label: "Coordenador", desc: "Gerencia grades, professores e turmas da sua unidade." },
-  { value: "ADMIN", label: "Administrador", desc: "Acesso total — gerencia usuários, todas as unidades e dados do sistema." },
+  { value: "COORDENADOR", label: "Coordenador", desc: "Cadastros, geração e publicação das grades da unidade." },
+  { value: "ADMIN", label: "Administrador", desc: "Faz o mesmo que o coordenador e responde pelo sistema na unidade." },
 ] as const;
 export const CURSOS = {
   ETEC: [

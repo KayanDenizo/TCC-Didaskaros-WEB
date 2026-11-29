@@ -112,7 +112,7 @@
   to { transform: rotate(-45deg); }
 }
 
-/* ---------------- landing page ---------------- */
+/* landing page */
 html {
   scroll-behavior: smooth;
 }
@@ -374,7 +374,7 @@ html {
 .dialogo-celula { transition: opacity 0.25s ease, transform 0.25s ease; }
 .apagando .dialogo-celula { opacity: 0.08; transform: scale(0.4); }
 
-/* ================= landing: efeitos interativos (o js ta no useEfeitosLanding) ================= */
+/* landing: efeitos interativos (o js ta no useEfeitosLanding) */
 :root {
   --curva-suave: cubic-bezier(0.22, 1, 0.36, 1);
   --curva-mola: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -445,7 +445,7 @@ html {
   transition: translate 1.6s var(--curva-suave);
 }
 
-/* ---------- cards: luz q segue o mouse + inclinacao 3D com profundidade ---------- */
+/* cards: luz q segue o mouse + inclinacao 3D com profundidade */
 .palco-3d {
   perspective: 1100px;
 }
@@ -517,7 +517,7 @@ html {
   border-color: rgba(116, 192, 252, 0.25);
 }
 
-/* ---------- fluxo da solucao: cada etapa "carrega" uma dps da outra ---------- */
+/* fluxo da solucao: cada etapa "carrega" uma dps da outra */
 .passo-trilho {
   position: absolute;
   left: 1.5rem;
@@ -550,7 +550,7 @@ html {
   30% { translate: 4px 0; opacity: 1; }
 }
 
-/* ---------- secoes escuras: brilho segue o mouse ---------- */
+/* secoes escuras: brilho segue o mouse */
 .luz-cursor {
   position: absolute;
   inset: 0;
@@ -563,7 +563,7 @@ html {
   opacity: 1;
 }
 
-/* ---------- cta: piso em perspectiva deslizando na direcao de quem ta vendo ---------- */
+/* cta: piso em perspectiva deslizando na direcao de quem ta vendo */
 .piso-3d {
   position: absolute;
   inset: 45% -50% 0 -50%;
@@ -588,7 +588,7 @@ html {
   to { background-position: 0 56px; }
 }
 
-/* ---------- prints do produto: giram em 3D enquanto passam pela tela ---------- */
+/* prints do produto: giram em 3D enquanto passam pela tela */
 .rola-3d {
   --p: 0.5;
   transform:
@@ -598,7 +598,7 @@ html {
     rotateX(calc((var(--p) - 0.5) * 22deg));
 }
 
-/* ---------- vista explodida (secao fica fixa enquanto rola) ----------
+/* vista explodida (secao fica fixa enquanto rola).
  * o --f (0..1) vem do data-fixo. fase A (--a): a pilha isometrica separa em camadas.
  * fase B (--b): a pilha gira pra frente e as telas abrem uma do lado da outra.
  * com --b em 1 (EXPLOSAO_ABERTA no Landing.tsx) vira carrossel: cada tela fica num
@@ -701,7 +701,7 @@ html {
   transform: scaleX(var(--f));
 }
 
-/* ---------- problemas: lista estilo editorial ---------- */
+/* problemas: lista estilo editorial */
 .problema::before {
   content: "";
   position: absolute;
@@ -735,7 +735,7 @@ html {
   box-shadow: 0 10px 24px -10px rgba(59, 91, 219, 0.6);
 }
 
-/* ---------- funcionalidades: mini-interfaces animadas (rodam qnd o bloco aparece) ---------- */
+/* funcionalidades: mini-interfaces animadas (rodam qnd o bloco aparece) */
 .is-visible .demo-celula {
   animation: celula-ciclo 9s var(--curva-suave) calc(var(--ordem) * 80ms) infinite both;
 }
@@ -809,7 +809,7 @@ html {
   to { transform: scaleY(1); }
 }
 
-/* ---------- granulado sutil: tira aquela cara "chapada" dos degrades ---------- */
+/* granulado sutil: tira aquela cara "chapada" dos degrades */
 .grao::after {
   content: "";
   position: absolute;
@@ -821,7 +821,7 @@ html {
   mix-blend-mode: soft-light;
 }
 
-/* ======================= painel de dentro (dashboard) ======================= */
+/* painel de dentro (dashboard) */
 
 /* fundo: cinza-azulado com um halo suave no topo, pra nao ficar cinza chapado */
 .painel-fundo {

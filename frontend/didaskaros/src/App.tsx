@@ -9,9 +9,11 @@ import GerarGrade from "./pages/GerarGrade";
 import Grades from "./pages/Grades";
 import Landing from "./pages/Landing";
 import LandingAntes from "./pages/LandingAntes";
+import Login from "./pages/Login";
 import Painel from "./pages/Painel";
 import Perfil from "./pages/Perfil";
 import Professores from "./pages/Professores";
+import RecuperarSenha from "./pages/RecuperarSenha";
 import Salas from "./pages/Salas";
 import Turmas from "./pages/Turmas";
 
@@ -20,7 +22,9 @@ const pagina = (path: string, element: React.ReactNode, handle: RouteHandle) => 
 const router = createBrowserRouter([
   { path: "/", element: <Landing /> },
   { path: "/landing-antes", element: <LandingAntes /> },
+  { path: "/login", element: <Login /> },
   { path: "/cadastro", element: <CadastroCoordenador /> },
+  { path: "/recuperar-senha", element: <RecuperarSenha /> },
   {
     element: <RequireAuth />,
     children: [{

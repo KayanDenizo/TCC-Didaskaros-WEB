@@ -2,13 +2,13 @@ import { useState } from "react";
 import type { Aula, GradeDetalhe } from "../api/types";
 import { corDisciplina } from "../lib/cores";
 import { DIAS } from "../lib/format";
+import { aulaNoHorario, aulasDaVisao, type Modo } from "../lib/visao";
 import { Select } from "./form";
 
-type Modo = "turma" | "professor" | "sala";
-const MODOS: { id: Modo; label: string; chave: keyof Aula }[] = [
-  { id: "turma", label: "Por Turma", chave: "turmaId" },
-  { id: "professor", label: "Por Professor", chave: "professorId" },
-  { id: "sala", label: "Por Sala", chave: "salaId" },
+const MODOS: { id: Modo; label: string }[] = [
+  { id: "turma", label: "Por Turma" },
+  { id: "professor", label: "Por Professor" },
+  { id: "sala", label: "Por Sala" },
 ];
 
 /** grade da semana, da pra navegar por turma, professor ou sala */
@@ -21,8 +21,7 @@ export function GradeViewer({ grade }: { grade: GradeDetalhe }) {
   };
   const [selecionado, setSelecionado] = useState<Record<Modo, number | undefined>>({ turma: undefined, professor: undefined, sala: undefined });
   const atual = selecionado[modo] ?? listas[modo][0]?.value;
-  const { chave } = MODOS.find((m) => m.id === modo)!;
-  const aulas = grade.aulas.filter((a) => a[chave] === atual);
+  const aulas = aulasDaVisao(grade.aulas, modo, atual);
 
   const nome = {
     turma: (id: number) => grade.turmas.find((t) => t.id === id)?.codigo ?? "",
@@ -64,7 +63,7 @@ export function GradeViewer({ grade }: { grade: GradeDetalhe }) {
               <tr key={hora}>
                 <td className="text-right pr-2 text-[11px] font-bold text-gray-400 tabular-nums pt-1.5 align-top">{hora}</td>
                 {DIAS.map((_, dia) => {
-                  const a = aulas.find((x) => x.dia === dia && x.ordem === ordem);
+                  const a = aulaNoHorario(aulas, dia, ordem);
                   return (
                     <td key={dia} className="p-0.5">
                       {a ? (

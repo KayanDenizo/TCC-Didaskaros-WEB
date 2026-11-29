@@ -1,17 +1,8 @@
 import { useEffect } from "react";
 
-/**
- * efeitos interativos da landing. tudo funciona com variavel css (o visual ta no
- * index.css), aqui so mede rolagem e mouse.
- *
- * - `--rolagem` (0..1) na .landing: progresso da pagina, usado na barra do topo
- * - `--hero` (0..1) na .landing: o quanto o hero ja saiu da tela
- * - `[data-rolagem]` ganha `--p` (0..1) conforme passa pela tela
- * - `[data-fixo]` ganha `--f` (0..1) conforme rola a secao fixa
- * - `--hx/--hy` (-1..1) no hero: posicao do mouse, pro parallax do fundo
- * - `.cartao`: luz seguindo o mouse (`--cx/--cy`) e inclinacao 3D (`rotate`)
- * - `[data-luz]`: brilho q segue o mouse na secao (`--lx/--ly`)
- */
+// efeitos da landing. o visual ta todo no index.css com variavel css, aqui so mede rolagem e mouse:
+// --rolagem e --hero na .landing (0 a 1), --p nos [data-rolagem], --f nos [data-fixo],
+// --hx/--hy no hero (mouse, pro fundo mexer), --cx/--cy e rotate no .cartao e --lx/--ly nos [data-luz]
 export function useEfeitosLanding() {
   useEffect(() => {
     const raiz = document.querySelector<HTMLElement>(".landing");
