@@ -7,6 +7,7 @@ export interface Usuario {
   email: string;
   nivelAcesso: string;
   unidade: string;
+  escola?: { tipo: "ETEC" | "FATEC"; nome: string; municipio: string };
 }
 
 export interface Disciplina {

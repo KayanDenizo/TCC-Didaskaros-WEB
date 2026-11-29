@@ -74,7 +74,7 @@ export function MenuPerfil() {
           </div>
 
           <div className="border-t border-gray-100 py-1.5">
-            <button type="button" role="menuitem" onClick={() => { sair(); window.location.assign("/painel"); }}
+            <button type="button" role="menuitem" onClick={() => { sair(); window.location.assign("/login"); }}
               className="group w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-red-50 focus:bg-red-50 outline-none transition-colors">
               <span className="w-8 h-8 rounded-lg bg-red-50 text-red-500 flex items-center justify-center shrink-0"><Icons.LogOut /></span>
               <span className="text-[13px] font-semibold text-red-600 transition-transform duration-200 group-hover:translate-x-0.5">Sair</span>

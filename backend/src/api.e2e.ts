@@ -1,16 +1,14 @@
-/**
- * testes de integracao da api (caixa-preta): sobe o servidor de verdade e faz as requisicoes http.
- * pra rodar: npm run test:api
- *
- * roda num banco SEPARADO (didaskaros_teste), recriado do zero toda vez com os dados de exemplo.
- * ninguem mexe no banco de verdade (didaskaros). a chave da IA vira uma falsa,
- * entao nenhum teste gasta credito da api da Anthropic
- */
+// testes de integracao da api (caixa-preta): sobe o servidor de verdade e faz as requisicoes http.
+// pra rodar: npm run test:api
+// roda no banco didaskaros_teste, recriado do zero toda vez, entao o didaskaros de verdade fica quieto.
+// a chave da IA e falsa, nenhum teste gasta credito da Anthropic
 import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
+import { createHash } from "node:crypto";
+import { codigoDoEmail, iniciarSmtpFalso } from "./smtp-falso.js";
 
 process.env.DB_NAME = process.env.DB_NAME_TESTE ?? "didaskaros_teste";
 process.env.ANTHROPIC_API_KEY = "sk-ant-chave-falsa-para-testes";
@@ -20,6 +18,7 @@ if (process.env.DB_NAME === "didaskaros") throw new Error("Os testes não podem 
 type Resposta = { status: number; json: any; texto: string };
 
 let server: Server;
+let smtp: Awaited<ReturnType<typeof iniciarSmtpFalso>>;
 let base = "";
 let pool: typeof import("./db.js").pool;
 let env: typeof import("./env.js").env;
@@ -45,7 +44,7 @@ async function api(metodo: string, rota: string, opts: { corpo?: unknown; bruto?
   const rotaNormalizada = rota.replace(/\?.*/, "").replace(/\/[0-9a-f-]{36}/, "/:jobId").replace(/\/\d+/g, "/:id");
   tempos.push({ rota: `${metodo} /api${rotaNormalizada}`, status: res.status, ms });
   let json: any = null;
-  try { json = texto ? JSON.parse(texto) : null; } catch { /* resposta não é JSON */ }
+  try { json = texto ? JSON.parse(texto) : null; } catch { /* nao veio json */ }
   return { status: res.status, json, texto };
 }
 
@@ -63,6 +62,9 @@ async function idDe(tabela: string, coluna: string, valor: string): Promise<numb
 const payloadJwt = (t: string) => JSON.parse(Buffer.from(t.split(".")[1], "base64url").toString());
 
 before(async () => {
+  // os e-mails da recuperacao de senha vao pro SMTP falso, nao pra caixa de ninguem
+  smtp = await iniciarSmtpFalso();
+  Object.assign(process.env, { SMTP_HOST: "127.0.0.1", SMTP_PORT: String(smtp.porta), SMTP_USER: "", SMTP_PASS: "" });
   await import("./scripts/setup-db.js"); // recria o banco de teste com a escola de exemplo
   ({ pool } = await import("./db.js"));
   ({ env } = await import("./env.js"));
@@ -76,10 +78,10 @@ after(async () => {
   server?.closeAllConnections();
   await new Promise((ok) => server?.close(ok));
   await pool?.end();
+  await smtp?.fechar();
   if (process.env.RELATORIO_API) writeFileSync(process.env.RELATORIO_API, JSON.stringify(tempos, null, 2));
 });
 
-// ---------------------------------------------------------------------------
 describe("Saúde do servidor", () => {
   test("CT01 GET /health responde que a API está no ar", async () => {
     const r = await api("GET", "/health", { token: null });
@@ -88,7 +90,6 @@ describe("Saúde do servidor", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
 describe("Autenticação (RF002, RNF005)", () => {
   const login = (corpo: unknown) => api("POST", "/auth/login", { corpo, token: null });
 
@@ -211,7 +212,8 @@ describe("Autenticação (RF002, RNF005)", () => {
   test("CT16 cadastro com e-mail já usado é recusado (409)", async () => {
     const r = await api("POST", "/auth/cadastro", { corpo: { ...cadastro, cpf: "11144477735" }, token: null });
     assert.equal(r.status, 409);
-    assert.equal(r.json.erro, "Já existe um registro com esses dados.");
+    assert.equal(r.json.erro, "Já existe uma conta com este e-mail institucional.");
+    assert.equal(r.json.campo, "emailInstitucional");
   });
 
   test("CT17 cadastro com senha de menos de 8 caracteres é recusado (400)", async () => {
@@ -233,7 +235,6 @@ describe("Autenticação (RF002, RNF005)", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
 describe("Painel", () => {
   test("CT20 GET /painel traz os totais da escola de exemplo", async () => {
     const r = await api("GET", "/painel");
@@ -246,7 +247,6 @@ describe("Painel", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
 describe("Disciplinas (RF004)", () => {
   let id = 0;
 
@@ -314,7 +314,6 @@ describe("Disciplinas (RF004)", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
 describe("Salas e laboratórios (RF006)", () => {
   let id = 0;
 
@@ -344,7 +343,6 @@ describe("Salas e laboratórios (RF006)", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
 describe("Professores, disponibilidade e restrições (RF003, RF007)", () => {
   let id = 0;
   let mat = 0;
@@ -431,7 +429,6 @@ describe("Professores, disponibilidade e restrições (RF003, RF007)", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
 describe("Turmas e carga horária (RF005)", () => {
   let id = 0;
   let mat = 0;
@@ -487,13 +484,12 @@ describe("Turmas e carga horária (RF005)", () => {
     assert.equal(r.status, 200);
     assert.equal((await api("GET", "/turmas")).json.find((x: any) => x.id === id).qtdAlunos, 28);
     assert.equal((await api("DELETE", `/turmas/${id}`)).status, 204);
-    const [{ n }] = await sql("SELECT COUNT(*) AS n FROM carga_horaria WHERE turma_id = ?", [id]);
+    const [{ n }] = await sql("SELECT COUNT(*) AS n FROM turma_disciplina_professor WHERE turma_id = ?", [id]);
     assert.equal(n, 0);
     assert.equal((await api("PUT", "/turmas/999999", { corpo: { codigo: "X", curso: "Teste", turno: "TARDE", qtdAlunos: 1 } })).status, 404);
   });
 });
 
-// ---------------------------------------------------------------------------
 describe("Geração automática da grade (RF008)", () => {
   test("CT48 diagnóstico do turno da manhã não aponta impedimentos; turno vazio aponta", async () => {
     const manha = await api("GET", "/grades/diagnostico?turno=MANHA&aulasPorDia=5");
@@ -558,10 +554,9 @@ describe("Geração automática da grade (RF008)", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
 // pra testar consulta, publicacao e validacao sem depender da IA, o teste grava direto no banco
 // tres grades do jeito q a IA gravaria: A e B sem conflito, C com um conflito
-describe("Consulta, validação e publicação da grade (RF010, RF012, RF014)", () => {
+describe("Consulta, validação e publicação da grade (RF010, RF012, RF017)", () => {
   const g = { A: 0, B: 0, C: 0 };
   let mat = 0;
 
@@ -669,7 +664,6 @@ describe("Consulta, validação e publicação da grade (RF010, RF012, RF014)", 
   });
 });
 
-// ---------------------------------------------------------------------------
 describe("Isolamento entre escolas (RNF005, RNF007)", () => {
   test("CT67 coordenador de outra escola começa com tudo vazio", async () => {
     const opts = { token: tokenOutraEscola };
@@ -708,7 +702,6 @@ describe("Isolamento entre escolas (RNF005, RNF007)", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
 describe("Tratamento de erros gerais", () => {
   test("CT72 rota inexistente dá 404", async () => {
     assert.equal((await api("GET", "/rota-que-nao-existe", { token: null })).status, 404);
@@ -727,7 +720,167 @@ describe("Tratamento de erros gerais", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
+// fica antes do CT75 pra essas requisicoes tb entrarem na conta do tempo de resposta.
+// troca a senha de uma conta criada aqui, a da Maria so ganha um codigo bloqueado (o token dela continua valendo)
+describe("Recuperação de senha (RF014, RNF005)", () => {
+  const pedir = (email: string) => api("POST", "/auth/recuperar-senha", { corpo: { email }, token: null });
+  const conferirCodigo = (email: string, codigo: string) => api("POST", "/auth/recuperar-senha/codigo", { corpo: { email, codigo }, token: null });
+  const trocar = (tokenTroca: string, senha: string) => api("POST", "/auth/recuperar-senha/nova-senha", { corpo: { token: tokenTroca, senha }, token: null });
+  const entrar = (email: string, senha: string) => api("POST", "/auth/login", { corpo: { email, senha }, token: null });
+
+  const conta = { email: "rec.teste@etec.sp.gov.br", pessoal: "rec.pessoal@gmail.com", senha: "senhaAntiga123", nova: "Nova2026senha" };
+  let sessaoAntiga = "";
+  let codigo = "";
+  let tokenTroca = "";
+
+  before(async () => {
+    const r = await api("POST", "/auth/cadastro", {
+      token: null,
+      corpo: {
+        nomeCompleto: "Regina Recupera", cpf: "453.178.287-91", dataNascimento: "1988-03-10", telefone: "(11) 97777-6666",
+        emailInstitucional: conta.email, emailPessoal: conta.pessoal, senha: conta.senha, tipoInstituicao: "ETEC",
+        unidade: "Uirapuru", municipio: "São Paulo", curso: "Desenvolvimento de Sistemas", turnosResponsavel: ["Manhã"],
+        registroFuncional: "7654321", categoriaFuncional: "Coordenador de Curso", dataInicio: "2023-02-01", nivelAcesso: "COORDENADOR",
+      },
+    });
+    assert.equal(r.status, 201);
+    sessaoAntiga = r.json.token;
+  });
+
+  test("CT76 e-mail sem conta recebe a mesma resposta, mas nenhum e-mail sai nem nada é gravado", async () => {
+    const r = await pedir("ninguem.aqui@etec.sp.gov.br");
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.json, { expiraEmMinutos: 15, reenviarEmSegundos: 60 });
+    await new Promise((ok) => setTimeout(ok, 300));
+    assert.ok(!smtp.caixa.some((e) => e.para.includes("ninguem.aqui@etec.sp.gov.br")));
+    const [{ n }] = await sql("SELECT COUNT(*) AS n FROM recuperacao_senha");
+    assert.equal(n, 0);
+  });
+
+  test("CT77 pedido de código manda 6 dígitos pro e-mail institucional e pro pessoal; o banco guarda só o hash", async () => {
+    const r = await pedir(" REC.Teste@etec.sp.gov.br ");
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.json, { expiraEmMinutos: 15, reenviarEmSegundos: 60 });
+    const email = await smtp.esperar(conta.email);
+    assert.deepEqual(email.para, [conta.email, conta.pessoal]);
+    assert.equal(email.assunto, "Código para redefinir sua senha no Didáskaros");
+    codigo = codigoDoEmail(email);
+    assert.match(codigo, /^\d{6}$/);
+    const [p] = await sql(
+      `SELECT r.codigo_hash, r.tentativas, TIMESTAMPDIFF(SECOND, NOW(), r.expira_em) AS resta
+       FROM recuperacao_senha r JOIN coordenador c ON c.id = r.coordenador_id WHERE c.email = ?`, [conta.email]);
+    assert.match(p.codigo_hash, /^[0-9a-f]{64}$/);
+    assert.ok(!p.codigo_hash.includes(codigo), "o código não pode ficar salvo puro");
+    assert.equal(p.tentativas, 0);
+    assert.ok(p.resta > 14 * 60 && p.resta <= 15 * 60, `vence em 15 min (resta ${p.resta}s)`);
+  });
+
+  test("CT78 pedir de novo antes de 1 minuto dá 429, com ou sem conta (não entrega quem existe)", async () => {
+    const comConta = await pedir(conta.email);
+    const semConta = await pedir("ninguem.aqui@etec.sp.gov.br");
+    assert.equal(comConta.status, 429);
+    assert.equal(semConta.status, 429);
+    assert.match(comConta.json.erro, /^Espere \d+ segundos para pedir outro código\.$/);
+  });
+
+  test("CT79 código errado é recusado (400) e conta a tentativa", async () => {
+    const errado = codigo === "000000" ? "111111" : "000000";
+    const r = await conferirCodigo(conta.email, errado);
+    assert.equal(r.status, 400);
+    assert.equal(r.json.erro, "Código incorreto. Restam 4 tentativas.");
+    assert.equal(r.json.campo, "codigo");
+    const [p] = await sql("SELECT tentativas FROM recuperacao_senha r JOIN coordenador c ON c.id = r.coordenador_id WHERE c.email = ?", [conta.email]);
+    assert.equal(p.tentativas, 1);
+  });
+
+  test("CT80 código vencido não vale, mesmo certo (400)", async () => {
+    const mudarValidade = (sinal: "-" | "+") => sql(
+      `UPDATE recuperacao_senha r JOIN coordenador c ON c.id = r.coordenador_id
+       SET r.expira_em = NOW() ${sinal} INTERVAL 1 MINUTE WHERE c.email = ?`, [conta.email]);
+    await mudarValidade("-"); // simula os 15 minutos passando
+    const r = await conferirCodigo(conta.email, codigo);
+    await mudarValidade("+");
+    assert.equal(r.status, 400);
+    assert.equal(r.json.erro, "Esse código venceu ou não vale mais. Peça um novo.");
+  });
+
+  test("CT81 código certo (pode vir com espaço) devolve o token de troca; no banco fica só o hash dele", async () => {
+    const r = await conferirCodigo(conta.email, `${codigo.slice(0, 3)} ${codigo.slice(3)}`);
+    assert.equal(r.status, 200);
+    tokenTroca = r.json.token;
+    assert.match(tokenTroca, /^[\w-]{43}$/);
+    const [p] = await sql("SELECT token_hash, verificado_em FROM recuperacao_senha WHERE token_hash IS NOT NULL");
+    assert.equal(p.token_hash, createHash("sha256").update(tokenTroca).digest("hex"));
+    assert.ok(p.verificado_em);
+  });
+
+  test("CT82 o mesmo código não serve duas vezes (400)", async () => {
+    const r = await conferirCodigo(conta.email, codigo);
+    assert.equal(r.status, 400);
+    assert.equal(r.json.erro, "Esse código venceu ou não vale mais. Peça um novo.");
+  });
+
+  test("CT83 senha nova com menos de 8 caracteres ou igual à atual é recusada (400)", async () => {
+    const curta = await trocar(tokenTroca, "1234567");
+    assert.equal(curta.status, 400);
+    assert.equal(curta.json.erro, "senha: A senha deve ter no mínimo 8 caracteres.");
+    const igual = await trocar(tokenTroca, conta.senha);
+    assert.equal(igual.status, 400);
+    assert.equal(igual.json.erro, "A senha nova precisa ser diferente da atual.");
+  });
+
+  test("CT84 troca a senha (204): a antiga para de entrar, a nova entra e chega o aviso por e-mail", async () => {
+    // o iat do jwt e em segundos: garante q a sessao antiga (do cadastro) e de um segundo antes da troca
+    await new Promise((ok) => setTimeout(ok, 1100));
+    const r = await trocar(tokenTroca, conta.nova);
+    assert.equal(r.status, 204);
+    assert.equal((await entrar(conta.email, conta.senha)).status, 401);
+    assert.equal((await entrar(conta.email, conta.nova)).status, 200);
+    const [c] = await sql("SELECT senha_hash, senha_alterada_em FROM coordenador WHERE email = ?", [conta.email]);
+    assert.match(c.senha_hash, /^\$2[aby]\$10\$/);
+    assert.ok(c.senha_alterada_em);
+    const aviso = await smtp.esperar(conta.email, (e) => e.assunto === "Sua senha do Didáskaros foi alterada");
+    assert.match(aviso.texto, /foi alterada em \d{2}\/\d{2}\/\d{4} às \d{2}:\d{2}/);
+  });
+
+  test("CT85 sessão aberta antes da troca de senha cai (401); a nova funciona", async () => {
+    const antiga = await api("GET", "/auth/me", { token: sessaoAntiga });
+    assert.equal(antiga.status, 401);
+    assert.equal(antiga.json.erro, "Sua senha foi alterada. Entre de novo com a senha nova.");
+    const nova = (await entrar(conta.email, conta.nova)).json.token;
+    assert.equal((await api("GET", "/auth/me", { token: nova })).status, 200);
+  });
+
+  test("CT86 token de troca usado ou inventado não troca a senha (400)", async () => {
+    const usado = await trocar(tokenTroca, "OutraSenha2026");
+    assert.equal(usado.status, 400);
+    assert.equal(usado.json.erro, "O tempo para criar a senha nova acabou. Peça outro código.");
+    assert.equal((await trocar("x".repeat(43), "OutraSenha2026")).status, 400);
+    assert.equal((await entrar(conta.email, conta.nova)).status, 200, "a senha continua a da troca");
+  });
+
+  test("CT87 cinco códigos errados bloqueiam o pedido, nem o certo passa depois", async () => {
+    const maria = "maria.costa@etec.sp.gov.br";
+    assert.equal((await pedir(maria)).status, 200);
+    const certo = codigoDoEmail(await smtp.esperar(maria));
+    const errado = certo === "000000" ? "111111" : "000000";
+    const respostas = [];
+    for (let i = 0; i < 5; i++) respostas.push((await conferirCodigo(maria, errado)).json.erro);
+    assert.equal(respostas[3], "Código incorreto. Resta 1 tentativa.");
+    assert.equal(respostas[4], "Código incorreto. Esse código foi bloqueado, peça um novo.");
+    const depois = await conferirCodigo(maria, certo);
+    assert.equal(depois.status, 400);
+    assert.equal(depois.json.erro, "Esse código foi bloqueado depois de 5 tentativas erradas. Peça um novo.");
+    assert.equal((await entrar(maria, "didaskaros123")).status, 200, "a senha da Maria não mudou");
+  });
+
+  test("CT88 dados mal formados são recusados na validação (400)", async () => {
+    assert.equal((await pedir("nao-e-email")).status, 400);
+    assert.equal((await conferirCodigo(conta.email, "12ab")).json.erro, "codigo: O código tem 6 números.");
+    assert.equal((await api("POST", "/auth/recuperar-senha/nova-senha", { corpo: { senha: "12345678" }, token: null })).status, 400);
+  });
+});
+
 describe("Desempenho (RNF010)", () => {
   test("CT75 todas as requisições feitas nos testes responderam em menos de 2 segundos", () => {
     const lentas = tempos.filter((t) => t.ms >= 2000);

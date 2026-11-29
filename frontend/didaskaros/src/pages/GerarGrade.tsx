@@ -48,7 +48,7 @@ const TURNO_INFO: Record<Turno, { icon: IconName; desc: string }> = {
 
 const anoAtual = new Date().getFullYear();
 
-/* ---------------- etapas ---------------- */
+// etapas
 function Stepper({ step, onIr }: { step: Step; onIr: (s: Step) => void }) {
   return (
     <Card className="mb-6 px-3 py-3">
@@ -91,7 +91,7 @@ function formatarTempo(seg: number) {
   return `${Math.round(seg / 60)} min`;
 }
 
-/* ---------------- progresso da geracao ---------------- */
+// progresso da geracao
 const ETAPAS = ["Preparar dados", "Montar grade", "Validar conflitos", "Salvar"];
 
 /** grade em miniatura q vai enchendo conforme o progresso de verdade avanca */
@@ -205,7 +205,7 @@ function ProgressoGeracao({ job, inicio, estimativa, concluido, aulasPorDia }: {
   );
 }
 
-/* ---------------- avisos da IA sobre os cadastros ---------------- */
+// avisos da IA sobre os cadastros
 const TELAS = [
   { to: "/professores", label: "Professores" },
   { to: "/turmas", label: "Turmas" },
@@ -246,14 +246,14 @@ function AvisosCadastro({ diagnostico }: { diagnostico: Diagnostico }) {
   );
 }
 
-/* ---------------- controles reaproveitados ---------------- */
+// controles reaproveitados
 function Segmentado<T extends string | number>({ valor, opcoes, onChange }: {
   valor: T; opcoes: { valor: T; label: string }[]; onChange: (v: T) => void;
 }) {
   const indice = Math.max(0, opcoes.findIndex((o) => o.valor === valor));
   return (
     <div className="relative grid rounded-xl bg-gray-100 p-1" style={{ gridTemplateColumns: `repeat(${opcoes.length}, 1fr)` }}>
-      {/* Fundo branco desliza até a opção escolhida */}
+      {/* fundo branco q desliza ate a opcao escolhida */}
       <span aria-hidden className="absolute inset-y-1 left-1 rounded-lg bg-white shadow-sm ring-1 ring-black/5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
         style={{ width: `calc((100% - 0.5rem) / ${opcoes.length})`, transform: `translateX(${indice * 100}%)` }} />
       {opcoes.map((o) => (
@@ -275,7 +275,7 @@ function Rotulo({ children, extra }: { children: React.ReactNode; extra?: React.
   );
 }
 
-/* ---------------- pagina ---------------- */
+// pagina
 export default function GerarGrade() {
   // a geracao vive fora da pagina (lib/geracao): se ainda tem uma rodando ou pronta, volta direto no resultado
   const { ativa, job, grade, erro, inicio, estimativa, aulasPorDia: aulasGeradas } = useGeracao();
@@ -335,7 +335,7 @@ export default function GerarGrade() {
 
       {step < 4 && diagnostico && <AvisosCadastro diagnostico={diagnostico} />}
 
-      {/* ---------- 1. Parâmetros ---------- */}
+      {/* 1. parametros */}
       {step === 1 && (
         <div key="passo1" className="grid grid-cols-[1fr_340px] items-start gap-5 animate-fade-in-up">
           <Card className="p-6">
@@ -392,7 +392,7 @@ export default function GerarGrade() {
                     <Icons.Plus />
                   </button>
                 </div>
-                {/* Prévia da semana: uma coluna por dia, um bloco por aula */}
+                {/* previa da semana: uma coluna por dia, um bloco por aula */}
                 <div className="flex flex-1 items-end justify-end gap-2" aria-hidden>
                   {DIAS_CURTOS.map((d) => (
                     <div key={d} className="flex flex-col items-center gap-1">
@@ -444,7 +444,7 @@ export default function GerarGrade() {
         </div>
       )}
 
-      {/* ---------- 2. Preferências ---------- */}
+      {/* 2. preferencias */}
       {step === 2 && (
         <Card key="passo2" className="p-6 animate-fade-in-up">
           <div className="flex items-start justify-between gap-6">
@@ -475,7 +475,6 @@ export default function GerarGrade() {
                     <span className="block text-[13px] font-semibold text-gray-900">{p.label}</span>
                     <span className="mt-0.5 block text-[11px] leading-snug text-gray-400">{p.desc}</span>
                   </span>
-                  {/* Interruptor */}
                   <span className={`relative h-6 w-11 shrink-0 rounded-full transition-colors duration-300 ${ativo ? "bg-blue-600" : "bg-gray-200"}`}>
                     <span className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${ativo ? "translate-x-5" : ""}`} />
                   </span>
@@ -503,7 +502,7 @@ export default function GerarGrade() {
         </Card>
       )}
 
-      {/* ---------- 3. Revisão ---------- */}
+      {/* 3. revisao */}
       {step === 3 && (
         <div key="passo3" className="grid grid-cols-[1fr_340px] items-start gap-5 animate-fade-in-up">
           <Card className="overflow-hidden">
@@ -544,7 +543,7 @@ export default function GerarGrade() {
             </div>
           </Card>
 
-          {/* Checagem final */}
+          {/* checagem final */}
           <Card className="sticky top-[84px] p-5">
             <p className="text-[14px] font-bold text-gray-900">Pronto para gerar?</p>
             <ul className="mt-4 space-y-3">
@@ -580,7 +579,7 @@ export default function GerarGrade() {
         </div>
       )}
 
-      {/* ---------- 4. Resultado ---------- */}
+      {/* 4. resultado */}
       {step === 4 && (
         <div key="passo4" className="animate-fade-in-up space-y-5">
           {!erro && !grade && (
@@ -598,7 +597,7 @@ export default function GerarGrade() {
         </div>
       )}
 
-      {/* Barra de ações sempre à mão no rodapé */}
+      {/* barra de acoes fixa no rodape */}
       {(step < 4 || !gerando) && (
         <div className="barra-acoes fixed bottom-5 left-[calc(15rem+1.75rem)] right-7 z-30 print:hidden">
           <div className="mx-auto flex max-w-full items-center justify-between gap-3 rounded-2xl border border-gray-200/80 bg-white/85 px-4 py-3 shadow-[0_12px_40px_-12px_rgba(15,36,86,0.25)] backdrop-blur-xl">

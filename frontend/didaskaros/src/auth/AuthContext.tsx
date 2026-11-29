@@ -1,9 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { Outlet } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { api, token } from "../api/client";
 import type { Usuario } from "../api/types";
 import { Abertura } from "../components/Abertura";
-import { Alert, Loading } from "../components/ui";
+import { Loading } from "../components/ui";
 
 interface Auth {
   usuario: Usuario | null;
@@ -19,39 +19,24 @@ const AuthContext = createContext<Auth | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [usuario, setUsuario] = useState<Usuario | null>(null);
-  const [carregando, setCarregando] = useState(true);
+  const [carregando, setCarregando] = useState(() => !!token.get());
   const [abertura, setAbertura] = useState(false);
   const encerrarAbertura = useCallback(() => setAbertura(false), []);
 
-  // se tiver token salvo, busca o usuario qnd abre a pagina
+  // se tiver token salvo, busca o usuario qnd abre a pagina. token vencido ou invalido: apaga e pede login
   useEffect(() => {
-    if (!token.get()) {
-      loginProvisorio().finally(() => setCarregando(false));
-      return;
-    }
+    if (!token.get()) return;
     api.get<Usuario>("/auth/me")
       .then((r) => setUsuario(r.data))
       .catch(() => token.clear())
       .finally(() => setCarregando(false));
   }, []);
 
-  // PROVISORIO: a tela de login fica com a Julia. ate ela terminar, entra direto com a
-  // coordenadora do banco de exemplo. tirar isso qnd a rota /login voltar
-  async function loginProvisorio() {
-    try {
-      const { data } = await api.post<{ token: string; usuario: Usuario }>("/auth/login", {
-        email: "maria.costa@etec.sp.gov.br", senha: "didaskaros123",
-      });
-      token.set(data.token, false);
-      setUsuario(data.usuario);
-      setAbertura(true);
-    } catch { /* backend fora do ar: as páginas mostram o erro */ }
-  }
-
   const auth: Auth = {
     usuario,
     carregando,
     entrar: (t, u, lembrar) => {
+      token.clear();
       token.set(t, lembrar);
       setUsuario(u);
       setAbertura(true);
@@ -72,13 +57,12 @@ export function useAuth() {
   return ctx;
 }
 
-/** rotas q precisam de login */
+/** rotas q precisam de login. sem login vai pra /login e depois volta pra pagina q tentou abrir */
 export function RequireAuth() {
   const { usuario, carregando, abertura, encerrarAbertura } = useAuth();
+  const { pathname, search } = useLocation();
   if (carregando) return <Loading />;
-  if (!usuario) return (
-    <div className="p-8"><Alert title="Não foi possível entrar">O backend está rodando? Recarregue a página depois de subir.</Alert></div>
-  );
+  if (!usuario) return <Navigate to="/login" replace state={{ de: pathname + search }} />;
   return (
     <>
       <Outlet />

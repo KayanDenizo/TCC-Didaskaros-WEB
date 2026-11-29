@@ -17,6 +17,10 @@ backend/src/
 ├── db.ts                 → pool de conexões MySQL, helpers select/exec e transações
 ├── http.ts               → validação com Zod e tratamento de erros (mensagens em português)
 ├── auth.ts               → login, cadastro de coordenador e middleware de autenticação
+├── recuperar-senha.ts    → "esqueci minha senha": código por e-mail, conferência e troca da senha (RF014)
+├── email.ts              → envio de e-mail por SMTP (nodemailer)
+├── atualizar-banco.ts    → cria a tabela e a coluna da recuperação de senha em bancos antigos, ao subir
+├── smtp-falso.ts         → servidor SMTP de mentira usado pelos testes
 ├── routes/
 │   ├── cadastros.ts      → disciplinas, salas, professores e turmas
 │   ├── grades.ts         → gerar, diagnosticar, ajustar com a IA, listar, publicar, revalidar e excluir grades
@@ -37,14 +41,16 @@ database/db.sql           → modelo de dados (DDL)
 ## 1. Banco de dados
 
 Arquivo: `database/db.sql`. Segue o modelo entidade-relacionamento do projeto
-(Escola, Curso, Aluno, Professor, Turma, Disciplina e o relacionamento Leciona). São 13 tabelas:
+(Escola, Curso, Aluno, Professor, Turma, Disciplina e o relacionamento Leciona). São 17 tabelas:
 
 | Tabela | O que guarda |
 |---|---|
 | `escola` | A ETEC ou FATEC (código, nome, município, e-mail, telefone). Todo dado do sistema pertence a uma escola. |
 | `curso` | Cursos oferecidos pela escola. |
-| `aluno` | RM, CPF, nome, e-mail e a turma do aluno. |
-| `coordenador` | Quem faz login na web (senha armazenada com hash bcrypt), curso, dados pessoais e funcionais. |
+| `aluno` | RM, CPF, nome e e-mail. |
+| `turma_aluno` | Relacionamento Pertence: em quais turmas o aluno está (um aluno pode estar em mais de uma). |
+| `coordenador` | Quem faz login na web (senha armazenada com hash bcrypt), curso, dados pessoais e funcionais. `senha_alterada_em` guarda a última troca de senha. |
+| `recuperacao_senha` | Pedidos de "esqueci minha senha": hash do código de 6 dígitos, tentativas erradas, validade, quando foi conferido, hash do token de troca e quando foi usado. |
 | `disciplina` | Nome, sigla e se exige laboratório. |
 | `sala` | Sala comum ou laboratório, e a capacidade de alunos. |
 | `professor` | Código, nome, CPF, contato, pontuação CPS e tipo de contrato (indeterminado/determinado) — juntos definem a ordem na atribuição de aulas. |
@@ -53,7 +59,7 @@ Arquivo: `database/db.sql`. Segue o modelo entidade-relacionamento do projeto
 | `preferencia` | Horários que o professor **prefere** ou prefere **evitar** (restrição mole). |
 | `compromisso_externo` | Dia e hora em que o professor trabalha em outra unidade — entra nas regras de jornada. |
 | `turma` | Código (ex.: 3DS), curso, turno e quantidade de alunos. |
-| `carga_horaria` | Relacionamento Leciona: quantas aulas semanais cada disciplina tem em cada turma, e o professor (opcional, se já estiver definido). |
+| `turma_disciplina_professor` | Relacionamento Leciona: quantas aulas semanais cada disciplina tem em cada turma, e o professor (opcional, se já estiver definido). |
 | `grade` | A grade gerada: turno, ano, semestre, status (rascunho / publicada / arquivada), preferências usadas, explicação da IA, conflitos encontrados, modelo e número de tentativas. |
 | `grade_aula` | Cada aula da grade: turma, disciplina, professor, sala, dia e horário. |
 
@@ -68,13 +74,22 @@ Convenções:
 
 | Método | Rota | Descrição |
 |---|---|---|
-| POST | `/api/auth/login` | Confere e-mail e senha e devolve um token JWT (8 horas, ou 30 dias com "manter conectado"). |
-| POST | `/api/auth/cadastro` | Cadastra um coordenador. Cria a escola e o curso se ainda não existirem. |
+| POST | `/api/auth/login` | Confere e-mail e senha e devolve um token JWT (8 horas, ou 30 dias com "manter conectado"). 5 senhas erradas seguidas para o mesmo e-mail bloqueiam por 15 minutos (429). Professor ou aluno com a senha certa recebe 403: eles usam o app. |
+| POST | `/api/auth/cadastro` | Cadastra um coordenador. Cria a escola e o curso se ainda não existirem. E-mail ou CPF já usados dão 409 com o campo (`{ erro, campo }`). |
 | GET | `/api/auth/me` | Devolve os dados de quem está logado. |
+| POST | `/api/auth/recuperar-senha` | Passo 1 da recuperação (RF014). Recebe `{ email }` e, se houver coordenador com esse e-mail, manda um código de 6 dígitos para o e-mail institucional e para o pessoal. A resposta é a mesma com ou sem conta. Um pedido por minuto e 5 por hora para o mesmo e-mail (429). |
+| POST | `/api/auth/recuperar-senha/codigo` | Passo 2. Recebe `{ email, codigo }`. O código vale 15 minutos e trava depois de 5 erros. Certo, devolve um token de troca que vale mais 15 minutos. |
+| POST | `/api/auth/recuperar-senha/nova-senha` | Passo 3. Recebe `{ token, senha }`, troca a senha (204) e manda um aviso por e-mail. A senha nova precisa ter de 8 a 72 caracteres e ser diferente da atual. |
 
 - Todas as demais rotas exigem o cabeçalho `Authorization: Bearer <token>`.
 - O token carrega o id do coordenador e da escola; cada coordenador só enxerga os dados
   da própria escola.
+- A cada requisição o middleware confere se a senha mudou depois que o token foi emitido.
+  Se mudou, o token deixa de valer (401) e a pessoa entra de novo com a senha nova.
+- Na recuperação, o banco guarda só o hash do código (HMAC com chave tirada do `JWT_SECRET`)
+  e o hash do token. O código é sorteado com `crypto.randomInt`.
+- Sem `SMTP_HOST` no `.env`, o e-mail aparece no terminal do backend em vez de ser enviado.
+  Para mandar de verdade, configure o SMTP (o `.env exemple` mostra como fazer com o Gmail).
 
 ---
 

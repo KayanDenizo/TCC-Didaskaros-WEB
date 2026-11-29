@@ -51,7 +51,7 @@ unidade antes de qualquer tabela.
 - [x] Modelar e migrar as tabelas base:
       `unidade`, `curso`, `turma`, `disciplina`, `professor`, `sala`, `turno`,
       `horario` (os slots da semana).
-- [x] `carga_horaria`: quantas aulas semanais cada disciplina tem em cada turma.
+- [x] `turma_disciplina_professor` (antes `carga_horaria`): quantas aulas semanais cada disciplina tem em cada turma.
       É o que define quantos blocos o solver precisa colocar.
 - [x] `habilitacao`: quais disciplinas cada professor pode lecionar.
 - [ ] `pontuacao_cps` do professor, com a data-base da pontuação (ela muda por semestre).

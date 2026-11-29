@@ -56,11 +56,12 @@ flowchart LR
 
 ### Banco de dados (`database/db.sql`)
 
-MySQL 8 (também funciona em MariaDB). São 15 tabelas, seguindo o diagrama ER do projeto:
+MySQL 8 (também funciona em MariaDB). São 16 tabelas, seguindo o diagrama ER do projeto:
 
 - **Cadastros:** `escola`, `curso`, `coordenador`, `professor`, `turma`, `aluno`, `disciplina` e `sala`.
 - **Ligações e regras do professor:**
-  - `carga_horaria` (o relacionamento Leciona)
+  - `turma_disciplina_professor` (o relacionamento Leciona)
+  - `turma_aluno` (o relacionamento Pertence)
   - `habilitacao`
   - `indisponibilidade`
   - `preferencia`
@@ -89,8 +90,11 @@ MySQL 8 (também funciona em MariaDB). São 15 tabelas, seguindo o diagrama ER d
 5. Toda rota (menos login e cadastro) passa pelo `requireAuth`, que confere o token. Cada consulta ao banco filtra
    pela escola do token: um coordenador nunca vê os dados de outra unidade.
 
-> **Provisório:** a tela de Login é da Julia. Até ela chegar, o frontend entra sozinho com a coordenadora do banco
-> de exemplo (`frontend/didaskaros/src/auth/AuthContext.tsx`, função `loginProvisorio`).
+6. Depois de 5 senhas erradas para o mesmo e-mail, o login fica bloqueado por 15 minutos (resposta 429).
+7. Professor e aluno têm senha, mas entram pelo aplicativo (RF002). Se tentarem entrar na web com a senha certa,
+   recebem 403 com esse aviso.
+
+Rodando com `npm run dev`, a tela de login mostra a conta de demonstração (Maria Costa). No build de produção ela some.
 
 ### 2. Cadastros
 
@@ -245,7 +249,9 @@ frontend/didaskaros/src/
 ## Limitações conhecidas
 
 - **Jobs só na memória:** se o backend reiniciar no meio de uma geração, ela se perde. A grade já salva não se perde.
-- **Login provisório** até a tela da Julia.
+- **Recuperação de senha (RF014):** ainda não existe. O link "Esqueci minha senha" só explica isso. Os protótipos
+  das 4 telas estão no Figma (página "01 · Acesso").
+- **Limite de tentativas só na memória:** se o backend reiniciar, a contagem de senhas erradas zera.
 - **Limite de 30 aulas por semana:** veio de fonte secundária e precisa de confirmação (`aulasSemanaisMax` em
   `backend/src/grade/tipos.ts`).
 - **Escala:** em uma unidade grande (cerca de 40 turmas), a IA pode não fechar a grade sem conflitos em 3

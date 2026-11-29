@@ -6,9 +6,12 @@ export function maskCPF(v: string) {
 }
 
 export function maskPhone(v: string) {
-  return v.replace(/\D/g, "").slice(0, 11)
-    .replace(/(\d{2})(\d)/, "($1) $2")
-    .replace(/(\d{5})(\d)/, "$1-$2");
+  const d = v.replace(/\D/g, "").slice(0, 11);
+  if (d.length <= 2) return d;
+  // celular tem 9 digitos depois do DDD (99999-0000), fixo tem 8 (3333-4444)
+  const numero = d.slice(2);
+  const corte = d.length === 11 ? 5 : 4;
+  return `(${d.slice(0, 2)}) ${numero.length > corte ? `${numero.slice(0, corte)}-${numero.slice(corte)}` : numero}`;
 }
 
 export function maskRF(v: string) {
@@ -32,7 +35,15 @@ export function validarCPF(cpf: string): boolean {
   return resto === parseInt(nums[10]);
 }
 
-// forca da senha
+// forca da senha, de 1 (curta) a 4 (forte). o cadastro e a troca de senha mostram as 4 barrinhas
+export const FORCA_SENHA = [
+  { label: "", cor: "" },
+  { label: "Muito curta", cor: "bg-red-400" },
+  { label: "Fraca: misture letras maiúsculas e números", cor: "bg-amber-400" },
+  { label: "Boa", cor: "bg-blue-500" },
+  { label: "Forte", cor: "bg-emerald-500" },
+];
+
 export function calcStrength(senha: string): number {
   if (senha.length >= 12 && /[A-Z]/.test(senha) && /\d/.test(senha) && /[^A-Za-z0-9]/.test(senha)) return 4;
   if (senha.length >= 10 && /[A-Z]/.test(senha) && /\d/.test(senha)) return 3;

@@ -47,7 +47,7 @@ function agruparPorHorario(aulas: Aula[], agora: Date) {
   });
 }
 
-/* ---------------- carregando ---------------- */
+// carregando
 function PainelEsqueleto() {
   return (
     <div className="space-y-6">
@@ -63,7 +63,7 @@ function PainelEsqueleto() {
   );
 }
 
-/* ---------------- faixa de boas-vindas ---------------- */
+// faixa de boas-vindas
 function BoasVindas({ nome, data, agora }: { nome: string; data: PainelData; agora: Date }) {
   const { totais, aulasHoje } = data;
   const blocos = agruparPorHorario(aulasHoje, agora);
@@ -104,7 +104,7 @@ function BoasVindas({ nome, data, agora }: { nome: string; data: PainelData; ago
           </div>
         </div>
 
-        {/* Cartão de vidro com a aula em andamento ou a próxima */}
+        {/* card com a aula de agora ou a proxima */}
         <div className="vidro-escuro inclina-3d hidden w-[300px] shrink-0 rounded-2xl p-4 lg:block">
           {destaque ? (
             <>
@@ -143,7 +143,7 @@ function BoasVindas({ nome, data, agora }: { nome: string; data: PainelData; ago
   );
 }
 
-/* ---------------- primeiros passos ---------------- */
+// primeiros passos
 function PrimeirosPassos({ totais }: { totais: PainelData["totais"] }) {
   const passos = [
     { label: "Disciplinas", desc: "O que é ensinado", to: "/disciplinas", feito: totais.disciplinas > 0, icon: "Book" as IconName },
@@ -188,7 +188,7 @@ function PrimeirosPassos({ totais }: { totais: PainelData["totais"] }) {
   );
 }
 
-/* ---------------- aulas de hoje (linha do tempo) ---------------- */
+// aulas de hoje (linha do tempo)
 function AulasHoje({ data, agora }: { data: PainelData; agora: Date }) {
   const blocos = agruparPorHorario(data.aulasHoje, agora);
   return (
@@ -247,7 +247,7 @@ function AulasHoje({ data, agora }: { data: PainelData; agora: Date }) {
   );
 }
 
-/* ---------------- grades recentes ---------------- */
+// grades recentes
 function GradesRecentes({ data }: { data: PainelData }) {
   return (
     <Card className="overflow-hidden animate-fade-up">
@@ -297,7 +297,7 @@ function GradesRecentes({ data }: { data: PainelData }) {
   );
 }
 
-/* ---------------- equipe docente ---------------- */
+// equipe docente
 const CORES_AVATAR = [
   "from-blue-500 to-cyan-400",
   "from-violet-500 to-indigo-400",
@@ -358,7 +358,7 @@ function EquipeDocente({ data }: { data: PainelData }) {
   );
 }
 
-/* ---------------- pagina ---------------- */
+// pagina
 export default function Painel() {
   const { usuario } = useAuth();
   const { data, erro, carregando } = useApi<PainelData>("/painel");

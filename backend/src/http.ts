@@ -2,7 +2,8 @@ import type { ErrorRequestHandler } from "express";
 import { z } from "zod";
 
 export class HttpError extends Error {
-  constructor(public status: number, message: string) {
+  /** `campo` diz qual campo do formulario deu problema, pra tela marcar ele */
+  constructor(public status: number, message: string, public campo?: string) {
     super(message);
   }
 }
@@ -13,7 +14,7 @@ export function parse<T extends z.ZodType>(schema: T, data: unknown): z.infer<T>
   if (!result.success) {
     const issue = result.error.issues[0];
     const campo = issue.path.join(".");
-    throw new HttpError(400, campo ? `${campo}: ${issue.message}` : issue.message);
+    throw new HttpError(400, campo ? `${campo}: ${issue.message}` : issue.message, campo ? String(issue.path[0]) : undefined);
   }
   return result.data;
 }
@@ -22,7 +23,7 @@ export const idParam = z.object({ id: z.coerce.number().int().positive() });
 
 export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   if (err instanceof HttpError) {
-    res.status(err.status).json({ erro: err.message });
+    res.status(err.status).json(err.campo ? { erro: err.message, campo: err.campo } : { erro: err.message });
     return;
   }
   // erros de integridade do mysql viram msg q da pra entender

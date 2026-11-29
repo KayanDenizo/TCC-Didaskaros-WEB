@@ -258,6 +258,7 @@ Assim cada turno tem no máximo uma grade publicada por semestre, e é ela que o
 main.tsx
  └── AuthProvider          guarda o usuário e o token
       └── App (rotas)
+           ├── /login      tela pública
            ├── /cadastro   tela pública
            └── RequireAuth exige usuário logado
                 └── Layout Sidebar + Topbar + <Outlet/>
@@ -266,9 +267,9 @@ main.tsx
 
 - `AuthProvider` procura um token salvo ao abrir a página. Se encontra, chama `/api/auth/me` para recuperar
   o usuário.
-- **Provisório:** enquanto a tela de Login (da Julia) não está pronta, quando não há token o sistema entra
-  direto com a coordenadora de exemplo (`loginProvisorio` em `AuthContext.tsx`). Isso sai quando a rota
-  `/login` for ligada.
+- Sem token (ou com token vencido), `RequireAuth` manda para `/login` e guarda a página que a pessoa tentou abrir.
+  Depois de entrar, ela volta para essa página (ou para o painel).
+- Se a sessão vence no meio do uso, o Axios recebe 401, apaga o token e abre `/login?sessao=expirada`, que mostra o aviso.
 - Cada rota em `App.tsx` tem um `handle` com o título e a seção, que a `Topbar` lê para montar o cabeçalho.
 
 ### 5.2 Cliente da API (`api/client.ts`)
@@ -325,9 +326,11 @@ erDiagram
     escola ||--o{ disciplina : tem
     escola ||--o{ sala : tem
     curso ||--o{ turma : agrupa
-    turma ||--o{ aluno : tem
-    turma ||--o{ carga_horaria : tem
-    disciplina ||--o{ carga_horaria : em
+    turma ||--o{ turma_aluno : tem
+    aluno ||--o{ turma_aluno : pertence
+    turma ||--o{ turma_disciplina_professor : tem
+    disciplina ||--o{ turma_disciplina_professor : em
+    professor ||--o{ turma_disciplina_professor : leciona
     professor ||--o{ habilitacao : pode_dar
     professor ||--o{ indisponibilidade : tem
     professor ||--o{ preferencia : tem

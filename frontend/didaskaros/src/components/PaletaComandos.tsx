@@ -44,7 +44,7 @@ export function PaletaComandos() {
       { id: "imprimir", label: "Ver grade publicada para imprimir", grupo: "Ações", icon: "Printer", termos: "pdf imprimir", executar: ir("/grades") },
       { id: "coordenador", label: "Cadastrar coordenador", grupo: "Ações", icon: "UserPlus", termos: "acesso usuario", executar: ir("/cadastro") },
       { id: "perfil", label: "Meu perfil", grupo: "Conta", icon: "User", termos: "senha dados", executar: ir("/perfil") },
-      { id: "sair", label: "Sair", grupo: "Conta", icon: "LogOut", termos: "logout", executar: () => { sair(); window.location.assign("/painel"); } },
+      { id: "sair", label: "Sair", grupo: "Conta", icon: "LogOut", termos: "logout", executar: () => { sair(); window.location.assign("/login"); } },
     ];
   }, [navigate, sair]);
 

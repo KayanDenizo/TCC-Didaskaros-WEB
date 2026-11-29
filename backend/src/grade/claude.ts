@@ -19,6 +19,16 @@ const RespostaSchema = z.object({
   observacoes: z.string(),
 });
 
+/**
+ * so o json schema da resposta, sem o `parse` do SDK. se o SDK fizer o parse, resposta cortada (max_tokens),
+ * recusa ou json invalido estouram la dentro com erro generico, antes da gente tratar e tentar de novo.
+ * o parse e a validacao sao feitos aqui embaixo
+ */
+function formatoJson<T extends z.ZodType>(schema: T) {
+  const { parse: _, ...formato } = zodOutputFormat(schema);
+  return formato;
+}
+
 const SYSTEM = `Você monta grades horárias semanais para unidades do Centro Paula Souza (ETECs e FATECs).
 
 Você recebe, em JSON, todas as turmas de um turno com a carga horária de cada disciplina, os professores e as salas.
@@ -100,7 +110,7 @@ async function chamarClaude(
         max_tokens: 64000,
         system,
         messages,
-        output_config: { effort, format: zodOutputFormat(schema) },
+        output_config: { effort, format: formatoJson(schema) },
         betas: ["server-side-fallback-2026-07-01"],
         fallbacks: "default",
       })

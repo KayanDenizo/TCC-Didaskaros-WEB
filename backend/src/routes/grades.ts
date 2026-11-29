@@ -43,7 +43,7 @@ async function carregarDados(
   );
   const cargas = await select<{ turmaId: number; disciplinaId: number; aulasSemanais: number; professorId: number | null }>(
     `SELECT c.turma_id AS turmaId, c.disciplina_id AS disciplinaId, c.aulas_semanais AS aulasSemanais, c.professor_id AS professorId
-     FROM carga_horaria c JOIN turma t ON t.id = c.turma_id WHERE t.escola_id = ? AND t.turno = ?`,
+     FROM turma_disciplina_professor c JOIN turma t ON t.id = c.turma_id WHERE t.escola_id = ? AND t.turno = ?`,
     [unidadeId, turno],
   );
   const disciplinas = await select<{ id: number; nome: string; exigeLaboratorio: boolean }>(
@@ -127,7 +127,7 @@ interface Job {
   iniciadoEm: number;
 }
 
-const jobs = new Map<string, Job>();
+export const jobs = new Map<string, Job>();
 const UMA_HORA = 60 * 60 * 1000;
 
 function limparJobsAntigos() {
@@ -135,7 +135,7 @@ function limparJobsAntigos() {
 }
 
 /** cria o job, responde 202 com o id e roda a tarefa em segundo plano */
-function iniciarJob(
+export function iniciarJob(
   res: import("express").Response, unidadeId: number,
   tarefa: (progresso: (etapa: string, tentativa: number) => void) => Promise<Pick<Job, "gradeId" | "resposta" | "analise">>,
 ) {
@@ -159,7 +159,7 @@ function exigirChave() {
 }
 
 // avisos de cadastro incompleto q nao impedem de gerar
-function avisosDeCadastro(dados: DadosGeracao): string[] {
+export function avisosDeCadastro(dados: DadosGeracao): string[] {
   const avisos: string[] = [];
   const usadas = new Set(dados.turmas.flatMap((t) => t.cargas.map((c) => c.disciplinaId)));
   for (const p of dados.professores) {
@@ -179,7 +179,7 @@ function avisosDeCadastro(dados: DadosGeracao): string[] {
   return avisos;
 }
 
-const gerarSchema = z.object({
+export const gerarSchema = z.object({
   turno: z.enum(TURNOS),
   ano: z.number().int().min(2020).max(2100),
   semestre: z.union([z.literal(1), z.literal(2)]),
@@ -261,7 +261,7 @@ gradesRouter.get("/", async (req, res) => {
 });
 
 /** o mysql devolve JSON como objeto e o mariadb como string */
-function jsonArray(v: unknown): unknown[] {
+export function jsonArray(v: unknown): unknown[] {
   const parsed = typeof v === "string" ? JSON.parse(v) : v;
   return Array.isArray(parsed) ? parsed : [];
 }
