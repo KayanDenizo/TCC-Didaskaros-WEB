@@ -39,7 +39,7 @@ export function BarraEdicao({ edicao }: { edicao: EdicaoGrade }) {
   return (
     <div className="rounded-2xl border border-blue-200 bg-blue-50/70 px-4 py-3 mb-4 print:hidden animate-fade-in-up">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-blue-600 text-white"><Icons.Edit /></span>
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gray-100 text-gray-600"><Icons.Edit /></span>
         <div className="min-w-[220px] flex-1">
           <p className="text-[13px] font-bold text-gray-800">
             Editando a grade
@@ -153,7 +153,7 @@ function OpiniaoIA({ edicao }: { edicao: EdicaoGrade }) {
   return (
     <section className="rounded-2xl border border-blue-100 bg-blue-50/50 px-5 py-4">
       <p className="flex items-center gap-2 text-[11px] font-bold text-blue-700 uppercase tracking-wide mb-2">
-        <span className="grid h-6 w-6 place-items-center rounded-lg bg-gradient-to-br from-[#1E4DA1] to-blue-500 text-white"><Icons.Sparkles /></span>
+        <span className="grid h-6 w-6 place-items-center rounded-lg bg-white text-gray-600 ring-1 ring-inset ring-blue-100"><Icons.Sparkles /></span>
         Opinião da {NOME_IA}
       </p>
       {estado}

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useSearchParams } from "react-router-dom";
 import { mensagemErro } from "../api/client";
 import { useRecurso } from "../hooks/useApi";
 import { Icons } from "./icons";
@@ -56,6 +57,21 @@ export function CrudPage<T extends { id: number }, F extends object>(p: Props<T,
     setEditandoId(null);
     setErroForm("");
   }
+
+  // link tipo /professores?id=5 (vem do painel) ja abre esse item no formulario
+  const [params, setParams] = useSearchParams();
+  const idDoLink = Number(params.get("id")) || 0;
+  useEffect(() => {
+    if (!idDoLink || !itens.length) return;
+    const item = itens.find((i) => i.id === idDoLink);
+    if (item) {
+      editar(item);
+      focarForm();
+    }
+    // tira o id da url pra nao reabrir o mesmo item dps de salvar
+    setParams((atual) => { atual.delete("id"); return atual; }, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idDoLink, itens]);
 
   function editar(item: T) {
     setForm(p.paraForm(item));

@@ -4,8 +4,8 @@ import type { StatusGrade } from "../api/types";
 import { STATUS_LABEL } from "../lib/format";
 
 const VARIANTES = {
-  primary: "text-white bg-gradient-to-br from-[#1E4DA1] to-blue-600 shadow-[0_2px_12px_rgba(37,99,235,0.3)] hover:-translate-y-0.5 hover:shadow-[0_6px_20px_rgba(37,99,235,0.35)] disabled:hover:translate-y-0",
-  secondary: "text-gray-700 bg-white border border-gray-200 hover:border-blue-400 hover:text-blue-600 hover:-translate-y-0.5 hover:shadow-sm disabled:hover:translate-y-0",
+  primary: "text-white bg-[#1E4DA1] shadow-sm hover:bg-[#193f86] disabled:hover:bg-[#1E4DA1]",
+  secondary: "text-gray-700 bg-white border border-gray-200 hover:border-gray-300 hover:bg-gray-50",
   danger: "text-red-600 bg-white border border-red-200 hover:bg-red-50",
 };
 

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { CompromissoExterno, Disciplina, Professor, Turno } from "../api/types";
 import { CrudPage } from "../components/CrudPage";
-import { Chips, Field, Input, Select } from "../components/form";
+import { Chips, Field, Input, InputDecimal, Select } from "../components/form";
 import { useApi } from "../hooks/useApi";
 import { DIAS, DIAS_CURTOS, TURNOS, TURNO_LABEL } from "../lib/format";
 import { maskPhone } from "../lib/masks";
@@ -122,6 +122,7 @@ export default function Professores() {
       validar={(f) =>
         f.nome.trim().length < 3 ? "Informe o nome."
           : !f.email.includes("@") ? "Informe um e-mail válido."
+            : f.pontuacaoCps > 9999.99 ? "A pontuação CPS vai até 9999,99."
             : f.compromissosExternos.some((c) => !c.inicio || !c.fim || c.inicio >= c.fim) ? "Compromisso externo precisa terminar depois de começar."
               : null}
       colunas={[
@@ -133,7 +134,7 @@ export default function Professores() {
         { titulo: "Disciplinas", render: (p) => p.disciplinaIds.map(nomeDisciplina).join(" · ") || "—" },
         { titulo: "Indisp.", render: (p) => (p.indisponibilidades.length ? `${p.indisponibilidades.length} horários` : "—") },
         { titulo: "Contrato", render: (p) => (p.contrato === "INDETERMINADO" ? "Indeterm." : "Determ.") },
-        { titulo: "Pontos CPS", render: (p) => p.pontuacaoCps, className: "text-right tabular-nums" },
+        { titulo: "Pontos CPS", render: (p) => Number(p.pontuacaoCps).toLocaleString("pt-BR", { maximumFractionDigits: 2 }), className: "text-right tabular-nums" },
       ]}
       renderForm={(f, set) => (
         <>
@@ -146,7 +147,7 @@ export default function Professores() {
                 options={[{ value: "INDETERMINADO", label: "Indeterminado" }, { value: "DETERMINADO", label: "Determinado" }]} />
             </Field>
             <Field label="Pontuação CPS" hint="Ordem na atribuição">
-              <Input type="number" min={0} step="0.01" value={f.pontuacaoCps} onChange={(v) => set({ pontuacaoCps: Number(v) })} />
+              <InputDecimal value={f.pontuacaoCps} onChange={(pontuacaoCps) => set({ pontuacaoCps })} placeholder="Ex: 92,5" maxLength={7} />
             </Field>
           </div>
           <Field label="Disciplinas habilitadas">

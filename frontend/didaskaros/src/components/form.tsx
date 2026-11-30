@@ -1,4 +1,5 @@
-import { createContext, isValidElement, useContext, useId, useState, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from "react";
+import { createContext, isValidElement, useContext, useEffect, useId, useState, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from "react";
+import { lerDecimal, limparDecimal } from "../lib/masks";
 
 export const inputClass = (error?: string) =>
   `w-full px-4 py-2.5 rounded-xl border text-[13px] font-medium text-gray-800 bg-white placeholder-gray-300 outline-none transition-all
@@ -45,6 +46,32 @@ type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "valu
 export function Input({ onChange, error, className = "", ...props }: InputProps) {
   const campo = useCampo();
   return <input {...campo} {...props} onChange={(e) => onChange(e.target.value)} className={`${inputClass(error)} ${className}`} />;
+}
+
+/** numero com virgula, tipo 92,5. o type="number" travava: apagar virava 0 e ficava "092.5".
+ * aqui guarda o texto do jeito q a pessoa digita e so manda o numero pra fora */
+export function InputDecimal({ value, onChange, casas = 2, ...props }: Omit<InputProps, "value" | "onChange" | "type"> & {
+  value: number;
+  onChange: (v: number) => void;
+  casas?: number;
+}) {
+  const formatar = (n: number) => (Number.isFinite(n) ? String(n).replace(".", ",") : "");
+  const [texto, setTexto] = useState(() => formatar(value));
+
+  // valor mudou por fora (abriu outro professor, limpou o form): mostra o novo
+  useEffect(() => {
+    if (lerDecimal(texto) !== value) setTexto(formatar(value));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value]);
+
+  function digitar(v: string) {
+    const t = limparDecimal(v, casas);
+    setTexto(t);
+    const n = lerDecimal(t);
+    if (Number.isFinite(n)) onChange(n);
+  }
+
+  return <Input {...props} inputMode="decimal" value={texto} onChange={digitar} />;
 }
 
 export function TextArea({ onChange, error, className = "", ...props }: Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "onChange" | "value"> & {
@@ -115,7 +142,7 @@ export function Chips<T extends string | number>({ options, selected, onChange, 
 export function SectionTitle({ step, title, desc }: { step: number; title: string; desc: string }) {
   return (
     <div className="flex items-start gap-3.5 mb-6">
-      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-blue-50 text-[13px] font-semibold text-blue-700 ring-1 ring-inset ring-blue-100">{step}</span>
+      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-gray-100 text-[13px] font-semibold text-gray-700 ring-1 ring-inset ring-gray-200">{step}</span>
       <div>
         <h2 className="text-[16px] font-semibold text-gray-900 leading-7">{title}</h2>
         <p className="text-[13px] text-gray-500">{desc}</p>

@@ -50,3 +50,16 @@ export function calcStrength(senha: string): number {
   if (senha.length >= 8) return 2;
   return 1;
 }
+
+// numero com virgula (pontuacao CPS): aceita ponto ou virgula, so uma virgula,
+// no maximo `casas` casas e sem zero sobrando na frente. ex: "092.5" -> "92,5"
+export function limparDecimal(v: string, casas = 2) {
+  const limpo = v.replace(/[^\d.,]/g, "").replace(/\./g, ",");
+  return (limpo.match(new RegExp(`^[0-9]*(,[0-9]{0,${casas}})?`))?.[0] ?? "").replace(/^0+(?=\d)/, "");
+}
+
+// texto do campo -> numero. vazio vale 0 e a virgula no fim ("92,") e ignorada
+export function lerDecimal(t: string) {
+  const s = t.endsWith(",") ? t.slice(0, -1) : t;
+  return s === "" ? 0 : Number(s.replace(",", "."));
+}

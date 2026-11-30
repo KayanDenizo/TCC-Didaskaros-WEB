@@ -37,6 +37,7 @@ export function PaletaComandos() {
       { id: "gerar", label: "Gerar Grade", grupo: "Páginas", icon: "Sparkles", termos: "ia criar nova", executar: ir("/gerar-grade") },
       { id: "professores", label: "Professores", grupo: "Páginas", icon: "Users", termos: "docentes equipe", executar: ir("/professores") },
       { id: "turmas", label: "Turmas", grupo: "Páginas", icon: "Layers", termos: "classes cursos", executar: ir("/turmas") },
+      { id: "alunos", label: "Alunos", grupo: "Páginas", icon: "Capelo", termos: "estudantes matricula rm", executar: ir("/alunos") },
       { id: "disciplinas", label: "Disciplinas", grupo: "Páginas", icon: "Book", termos: "materias", executar: ir("/disciplinas") },
       { id: "salas", label: "Salas", grupo: "Páginas", icon: "Door", termos: "laboratorios", executar: ir("/salas") },
       { id: "configuracoes", label: "Configurações", grupo: "Páginas", icon: "Settings", termos: "ajustes preferencias sistema", executar: ir("/configuracoes") },

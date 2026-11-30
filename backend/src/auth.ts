@@ -6,6 +6,7 @@ import { env } from "./env.js";
 import { exec, select, transaction } from "./db.js";
 import { HttpError, parse } from "./http.js";
 import { idCurso } from "./routes/cadastros.js";
+import { cpfValido } from "./cpf.js";
 
 export interface Sessao {
   coordenadorId: number;
@@ -86,17 +87,8 @@ export const loginSchema = z.object({
   manterConectado: z.boolean().optional(),
 });
 
-/** confere os 2 digitos verificadores do cpf (so numeros) */
-export function cpfValido(cpf: string) {
-  if (!/^\d{11}$/.test(cpf) || /^(\d)\1{10}$/.test(cpf)) return false;
-  const digito = (ate: number) => {
-    let soma = 0;
-    for (let i = 0; i < ate; i++) soma += Number(cpf[i]) * (ate + 1 - i);
-    const resto = (soma * 10) % 11;
-    return resto === 10 ? 0 : resto;
-  };
-  return digito(9) === Number(cpf[9]) && digito(10) === Number(cpf[10]);
-}
+// o cpfValido foi pro cpf.ts pq o cadastro de aluno tb usa
+export { cpfValido };
 
 /** data de hoje no fuso do servidor, no formato AAAA-MM-DD (da pra comparar como texto) */
 function hojeIso(anosAtras = 0) {

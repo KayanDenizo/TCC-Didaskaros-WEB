@@ -35,15 +35,15 @@ export function MenuPerfil() {
     <div ref={raiz} className="relative">
       <button type="button" onClick={() => setAberto(!aberto)} aria-haspopup="menu" aria-expanded={aberto}
         title={usuario?.nome} aria-label="Menu da conta"
-        className={`w-9 h-9 rounded-full bg-gradient-to-br from-blue-600 to-blue-400 flex items-center justify-center text-white text-xs font-bold
-          transition-all duration-200 hover:scale-105 ${aberto ? "ring-4 ring-blue-100" : "hover:ring-4 hover:ring-blue-50"}`}>
+        className={`w-9 h-9 rounded-full bg-blue-600 flex items-center justify-center text-white text-xs font-bold
+          transition-all duration-200 ${aberto ? "ring-4 ring-blue-100" : "hover:ring-4 hover:ring-blue-50"}`}>
         {sigla}
       </button>
 
       {aberto && (
         <div role="menu" className="absolute right-0 top-[calc(100%+10px)] w-72 bg-white rounded-2xl border border-gray-200 shadow-[0_12px_40px_rgba(15,36,86,0.16)] overflow-hidden origin-top-right animate-scale-in">
-          <div className="flex items-center gap-3 px-4 py-4 bg-gradient-to-br from-[#0F2456] to-[#1B3A7A]">
-            <span className="w-11 h-11 rounded-full bg-gradient-to-br from-blue-500 to-blue-300 flex items-center justify-center text-white text-sm font-bold ring-2 ring-white/20 shrink-0">
+          <div className="flex items-center gap-3 px-4 py-4 bg-[#142e68]">
+            <span className="w-11 h-11 rounded-full bg-blue-600 flex items-center justify-center text-white text-sm font-bold ring-2 ring-white/20 shrink-0">
               {sigla}
             </span>
             <div className="min-w-0">

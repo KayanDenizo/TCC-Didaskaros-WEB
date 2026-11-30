@@ -20,6 +20,7 @@ const NAV: { section: string; items: { label: string; icon: IconName; to: string
     items: [
       { label: "Professores", icon: "Users", to: "/professores" },
       { label: "Turmas", icon: "Layers", to: "/turmas" },
+      { label: "Alunos", icon: "Capelo", to: "/alunos" },
       { label: "Disciplinas", icon: "Book", to: "/disciplinas" },
       { label: "Salas", icon: "Door", to: "/salas" },
     ],
@@ -41,10 +42,7 @@ function SeloGeracao({ status }: { status: StatusGeracao }) {
   if (status === "pronta") {
     return (
       <span role="status" title="A grade ficou pronta" className={`${base} animate-pop-in bg-emerald-400/25 text-emerald-100 ring-emerald-300/40`}>
-        <span className="relative flex h-1.5 w-1.5">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-75" />
-          <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-300" />
-        </span>
+        <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
         Pronta
       </span>
     );
@@ -52,7 +50,7 @@ function SeloGeracao({ status }: { status: StatusGeracao }) {
   if (status === "erro") {
     return <span role="status" title="A geração falhou" className={`${base} animate-pop-in bg-red-400/25 text-red-100 ring-red-300/40`}>Erro</span>;
   }
-  return <span className={`${base} bg-gradient-to-r from-blue-400/30 to-cyan-300/30 text-blue-100 ring-white/10`}>IA</span>;
+  return <span className={`${base} bg-white/10 text-blue-100 ring-white/10`}>IA</span>;
 }
 
 export function Sidebar() {
@@ -114,7 +112,7 @@ export function Sidebar() {
       {/* conta fica no rodape */}
       <div className="m-3 rounded-2xl bg-white/[0.05] ring-1 ring-inset ring-white/[0.07] p-2.5">
         <div className="flex items-center gap-2.5 px-1">
-          <div className="relative w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center text-white text-xs font-bold shrink-0">
+          <div className="relative w-9 h-9 rounded-full bg-blue-600 flex items-center justify-center text-white text-xs font-bold shrink-0">
             {iniciais(usuario?.nome ?? "")}
             <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-emerald-400 ring-2 ring-[#16306a]" title="Conectado" />
           </div>

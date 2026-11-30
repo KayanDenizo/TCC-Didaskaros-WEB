@@ -93,7 +93,7 @@ const AULAS: { hora: string; siglas: string[] }[] = [
 // lado esquerdo: o q e o sistema + um pedaco de grade
 function PainelApresentacao() {
   return (
-    <aside className="relative hidden w-1/2 max-w-[760px] flex-col justify-between overflow-hidden bg-[linear-gradient(180deg,#0F2456_0%,#142E68_55%,#1B3A7A_100%)] px-14 py-10 text-white lg:flex xl:px-20">
+    <aside className="relative hidden w-1/2 max-w-[760px] flex-col justify-between overflow-hidden bg-[#142e68] px-14 py-10 text-white lg:flex xl:px-20">
       <Link to="/" aria-label="Didáskaros, página inicial" className="w-fit">
         <Logo className="w-40" />
       </Link>

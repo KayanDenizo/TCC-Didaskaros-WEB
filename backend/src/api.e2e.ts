@@ -490,6 +490,66 @@ describe("Turmas e carga horária (RF005)", () => {
   });
 });
 
+describe("Alunos e matrícula nas turmas (RF001)", () => {
+  let id = 0;
+  let t1 = 0;
+  let t2 = 0;
+  before(async () => {
+    t1 = await idDe("turma", "codigo", "1DS");
+    t2 = await idDe("turma", "codigo", "2INFO");
+  });
+
+  test("CT89 cadastra aluno em duas turmas (201): o CPF fica só com números e as turmas vão pra turma_aluno", async () => {
+    const r = await api("POST", "/alunos", { corpo: { rm: "24077", cpf: "284.715.903-79", nome: "Bruna Teixeira", email: "Bruna.Teixeira@etec.sp.gov.br", turmaIds: [t1, t2] } });
+    assert.equal(r.status, 201);
+    id = r.json.id;
+    const [a] = await sql("SELECT cpf, email FROM aluno WHERE id = ?", [id]);
+    assert.equal(a.cpf, "28471590379");
+    assert.equal(a.email, "bruna.teixeira@etec.sp.gov.br");
+    const turmas = await sql("SELECT turma_id FROM turma_aluno WHERE aluno_id = ? ORDER BY turma_id", [id]);
+    assert.deepEqual(turmas.map((x: any) => x.turma_id), [t1, t2].sort((a, b) => a - b));
+    const lista = (await api("GET", "/alunos")).json;
+    assert.deepEqual(lista.find((x: any) => x.id === id).turmaIds.sort(), [t1, t2].sort());
+  });
+
+  test("CT90 RM com letra, CPF com dígito errado e e-mail inválido são recusados (400)", async () => {
+    const base = { rm: "24078", cpf: "61302748580", nome: "Caio Prado", email: "caio.prado@etec.sp.gov.br", turmaIds: [] };
+    assert.equal((await api("POST", "/alunos", { corpo: { ...base, rm: "24A78" } })).status, 400);
+    assert.equal((await api("POST", "/alunos", { corpo: { ...base, rm: "240780" } })).status, 400);
+    assert.equal((await api("POST", "/alunos", { corpo: { ...base, cpf: "61302748581" } })).status, 400);
+    assert.equal((await api("POST", "/alunos", { corpo: { ...base, email: "caio" } })).status, 400);
+    const [{ n }] = await sql("SELECT COUNT(*) AS n FROM aluno WHERE rm IN ('24A78', '240780', '24078')");
+    assert.equal(n, 0);
+  });
+
+  test("CT91 RM ou CPF já cadastrado é recusado (409) com o motivo", async () => {
+    const rm = await api("POST", "/alunos", { corpo: { rm: "24077", cpf: "61302748580", nome: "Outro Aluno", email: "outro.aluno@etec.sp.gov.br" } });
+    assert.equal(rm.status, 409);
+    assert.equal(rm.json.erro, "Já existe um aluno com esse RM nesta unidade.");
+    const cpf = await api("POST", "/alunos", { corpo: { rm: "24079", cpf: "28471590379", nome: "Outro Aluno", email: "outro.aluno@etec.sp.gov.br" } });
+    assert.equal(cpf.status, 409);
+    assert.equal(cpf.json.erro, "Já existe um aluno com esse CPF.");
+  });
+
+  test("CT92 turma que não existe na escola é recusada (400) e nada é gravado", async () => {
+    const r = await api("POST", "/alunos", { corpo: { rm: "24080", cpf: "47031825644", nome: "Davi Lopes", email: "davi.lopes@etec.sp.gov.br", turmaIds: [999999] } });
+    assert.equal(r.status, 400);
+    assert.equal(r.json.erro, "Há turmas inválidas na requisição.");
+    const [{ n }] = await sql("SELECT COUNT(*) AS n FROM aluno WHERE rm = '24080'");
+    assert.equal(n, 0);
+  });
+
+  test("CT93 troca as turmas do aluno (200) e, ao excluir (204), as matrículas vão junto", async () => {
+    const r = await api("PUT", `/alunos/${id}`, { corpo: { rm: "24077", cpf: "28471590379", nome: "Bruna Teixeira", email: "bruna.teixeira@etec.sp.gov.br", turmaIds: [t2] } });
+    assert.equal(r.status, 200);
+    assert.deepEqual((await sql("SELECT turma_id FROM turma_aluno WHERE aluno_id = ?", [id])).map((x: any) => x.turma_id), [t2]);
+    assert.equal((await api("DELETE", `/alunos/${id}`)).status, 204);
+    const [{ n }] = await sql("SELECT COUNT(*) AS n FROM turma_aluno WHERE aluno_id = ?", [id]);
+    assert.equal(n, 0);
+    assert.equal((await api("DELETE", `/alunos/${id}`)).status, 404);
+  });
+});
+
 describe("Geração automática da grade (RF008)", () => {
   test("CT48 diagnóstico do turno da manhã não aponta impedimentos; turno vazio aponta", async () => {
     const manha = await api("GET", "/grades/diagnostico?turno=MANHA&aulasPorDia=5");
