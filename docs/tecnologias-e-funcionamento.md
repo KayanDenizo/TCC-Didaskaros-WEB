@@ -39,6 +39,7 @@ flowchart LR
 | React Router 7 | Navegação entre as páginas sem recarregar |
 | Tailwind CSS 3 | Estilos escritos direto nas classes dos componentes, incluindo as animações |
 | Axios | Faz as chamadas HTTP para a API e anexa o token de login |
+| Playwright | Testes de integração: abre o Chrome, usa as telas e confere com o banco (`npm run test:integracao`) |
 
 ### Backend (`backend`)
 
@@ -52,11 +53,12 @@ flowchart LR
 | jsonwebtoken (JWT) | Gera e confere o token de login |
 | bcryptjs | Guarda a senha do coordenador como hash, nunca em texto |
 | @anthropic-ai/sdk | Biblioteca oficial para chamar a API da Anthropic (Didáskaros IA) |
-| node:test | Testes automatizados do validador (`npm test`) |
+| Nodemailer | Manda o e-mail com o código da recuperação de senha (SMTP opcional) |
+| node:test | Testes de unidade (`npm test`) e da API (`npm run test:api`) |
 
 ### Banco de dados (`database/db.sql`)
 
-MySQL 8 (também funciona em MariaDB). São 16 tabelas, seguindo o diagrama ER do projeto:
+MySQL 8 (também funciona em MariaDB). São 17 tabelas, seguindo o diagrama ER do projeto:
 
 - **Cadastros:** `escola`, `curso`, `coordenador`, `professor`, `turma`, `aluno`, `disciplina` e `sala`.
 - **Ligações e regras do professor:**
@@ -67,6 +69,7 @@ MySQL 8 (também funciona em MariaDB). São 16 tabelas, seguindo o diagrama ER d
   - `preferencia`
   - `compromisso_externo`
 - **Grades:** `grade` e `grade_aula`.
+- **Recuperação de senha:** `recuperacao_senha`.
 
 ### IA
 

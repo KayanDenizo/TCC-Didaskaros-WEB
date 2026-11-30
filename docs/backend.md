@@ -89,7 +89,7 @@ Convenções:
 - Na recuperação, o banco guarda só o hash do código (HMAC com chave tirada do `JWT_SECRET`)
   e o hash do token. O código é sorteado com `crypto.randomInt`.
 - Sem `SMTP_HOST` no `.env`, o e-mail aparece no terminal do backend em vez de ser enviado.
-  Para mandar de verdade, configure o SMTP (o `.env exemple` mostra como fazer com o Gmail).
+  Para mandar de verdade, configure o SMTP (o `.env.example` mostra como fazer com o Gmail).
 
 ---
 

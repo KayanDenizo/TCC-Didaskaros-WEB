@@ -31,11 +31,6 @@ import {
   Linkedin,
   Twitter,
   Mail,
-  Smartphone,
-  Server,
-  Database,
-  Code2,
-  BrainCircuit,
   ArrowUp,
 } from "lucide-react";
 import { AnimatedNumber } from "../components/AnimatedNumber";
@@ -54,7 +49,6 @@ const LINKS_NAV = [
   { id: "solucao", rotulo: "Solução" },
   { id: "funcionalidades", rotulo: "Funcionalidades" },
   { id: "cps", rotulo: "Diferencial CPS" },
-  { id: "tecnologias", rotulo: "Tecnologias" },
   { id: "faq", rotulo: "FAQ" },
 ];
 
@@ -1157,63 +1151,6 @@ function Audiences() {
   );
 }
 
-// tecnologias
-function TechStack() {
-  const groups = [
-    {
-      icon: Code2,
-      title: "Frontend",
-      items: ["React", "TypeScript", "Tailwind CSS"],
-    },
-    {
-      icon: Server,
-      title: "Backend",
-      items: ["Node.js", "Express"],
-    },
-    {
-      icon: Database,
-      title: "Banco de Dados",
-      items: ["MySQL"],
-    },
-    {
-      icon: Smartphone,
-      title: "Mobile",
-      items: ["React Native", "Expo"],
-    },
-    {
-      icon: BrainCircuit,
-      title: "Inteligência Artificial",
-      items: ["Claude API"],
-    },
-  ];
-  return (
-    <section id="tecnologias" className="relative py-28">
-      <div className="mx-auto max-w-7xl px-6">
-        <SectionEyebrow
-          eyebrow="Tecnologias"
-          title="Stack moderna, robusta e escalável"
-          description="Construído com tecnologias consagradas pela indústria, pensadas para evoluir junto com a instituição."
-        />
-        <div className="reveal mt-14 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-border bg-border shadow-sm sm:grid-cols-2 lg:grid-cols-5">
-          {groups.map(({ icon: Icon, title, items }) => (
-            <div key={title} className="tecnologia group bg-white p-6 transition-colors duration-300 hover:bg-background">
-              <div className="flex items-center gap-2.5 text-muted-foreground transition-colors group-hover:text-brand">
-                <Icon className="h-4 w-4" />
-                <h3 className="font-display text-xs font-bold uppercase tracking-[0.14em]">{title}</h3>
-              </div>
-              <ul className="mt-4 space-y-1.5">
-                {items.map((t) => (
-                  <li key={t} className="text-base font-semibold text-ink">{t}</li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 // faq
 function FAQ() {
   const faqs = [
@@ -1401,7 +1338,7 @@ function Footer() {
 
         <FooterCol
           title="Plataforma"
-          links={["Funcionalidades", "Diferencial CPS", "Mobile", "Tecnologias"]}
+          links={["Funcionalidades", "Diferencial CPS", "Mobile"]}
         />
         <FooterCol
           title="Institucional"
@@ -1489,7 +1426,6 @@ export default function Landing() {
         <Mockups />
         <Benefits />
         <Audiences />
-        <TechStack />
         <FAQ />
         <FinalCTA />
       </main>

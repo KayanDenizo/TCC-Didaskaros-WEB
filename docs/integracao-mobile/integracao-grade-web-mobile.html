@@ -1,0 +1,409 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Didáskaros: Integração Da Grade Horária Entre A Web E O Aplicativo</title><meta name="author" content="Equipe 04 – Etec Uirapuru"><style>
+@page { size: A4; margin: 3cm 2cm 2cm 3cm;
+  @top-right { content: counter(page); font: 10pt Arial, Helvetica, sans-serif; vertical-align: top; padding-top: 2cm; } }
+@page capa { counter-increment: page 0; @top-right { content: none; } }
+@page pre { @top-right { content: none; } }
+html { font-family: Arial, Helvetica, sans-serif; font-size: 12pt; color: #000; }
+body { margin: 0; }
+.capa { page: capa; }
+.pre { page: pre; }
+.folha { break-after: page; }
+p { margin: 0; line-height: 1.5; text-align: justify; text-indent: 1.25cm; orphans: 2; widows: 2; }
+h1, h2, h3, .titulo { font-size: 12pt; line-height: 1.5; margin: 0; break-after: avoid; }
+h1 { font-weight: bold; text-transform: uppercase; margin-bottom: 18pt; break-before: page; }
+h2 { font-weight: normal; text-transform: uppercase; margin: 18pt 0; }
+h3 { font-weight: bold; margin: 18pt 0; }
+h1 + h2 { margin-top: 0; }
+.titulo { font-weight: bold; text-transform: uppercase; text-align: center; margin-bottom: 18pt; }
+section.textual > h1:first-child { break-before: page; }
+
+/* capa e folha de rosto */
+.capa-conteudo, .rosto-conteudo { height: 24.6cm; display: flex; flex-direction: column; text-align: center; }
+.capa-conteudo { justify-content: space-between; font-weight: bold; text-transform: uppercase; line-height: 1.5; }
+.rosto-conteudo { justify-content: space-between; line-height: 1.5; }
+.rosto-conteudo .autores, .capa-conteudo .autores { text-transform: uppercase; }
+.rosto-conteudo .titulo-obra { font-weight: bold; text-transform: uppercase; }
+.natureza { margin-left: 8cm; text-align: justify; font-size: 10pt; line-height: 1.15; }
+.natureza p { text-indent: 0; line-height: 1.15; margin-bottom: 8pt; }
+
+/* resumo e listas */
+.resumo p { text-indent: 0; }
+.palavras { margin-top: 18pt; text-indent: 0; }
+/* entradas do sumario e das listas: pontilhado na ultima linha do titulo, numero alinhado a direita */
+.ent { display: flex; align-items: flex-end; line-height: 1.5; }
+.ent .t { flex: 1 1 auto; overflow: hidden; position: relative; }
+.ent .t::after { content: ". . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . "; position: absolute; white-space: nowrap; padding-left: 4pt; }
+.ent .n { flex: none; min-width: 0.7cm; padding-left: 4pt; text-align: right; }
+.sumario .ent .t { padding-left: 1.1cm; text-indent: -1.1cm; }
+.sumario .ent .ind { display: inline-block; width: 1.1cm; text-indent: 0; }
+.sumario .ent.semnum .t { padding-left: 0; text-indent: 0; }
+.sumario .ent.prim { font-weight: bold; text-transform: uppercase; }
+.sumario .ent.sec { text-transform: uppercase; }
+.siglas { width: 100%; border-collapse: collapse; }
+.siglas td { padding: 0; line-height: 1.5; vertical-align: top; }
+.siglas td:first-child { width: 2.2cm; }
+
+/* quadros e tabelas */
+figure { margin: 12pt 0 12pt; break-inside: auto; }
+figcaption, .fonte { font-size: 10pt; line-height: 1.15; text-align: center; }
+figcaption { margin-bottom: 4pt; break-after: avoid; }
+figure table { break-before: avoid; table-layout: fixed; }
+figure.inteira { break-inside: avoid; }
+.fonte { break-before: avoid; }
+td code { font-size: 9pt; overflow-wrap: anywhere; }
+.fonte { margin-top: 4pt; text-align: left; }
+table.quadro, table.tabela { width: 100%; border-collapse: collapse; font-size: 10pt; line-height: 1.15; }
+table.quadro th, table.quadro td { border: 1px solid #000; padding: 3pt 4pt; vertical-align: top; text-align: left; }
+table.quadro th { font-weight: bold; text-align: center; }
+table.quadro td.c { text-align: center; white-space: nowrap; }
+table.quadro tr.grupo td { font-weight: bold; background: #f2f2f2; }
+table.quadro tr, table.tabela tr { break-inside: avoid; }
+table.tabela th { border-top: 1px solid #000; border-bottom: 1px solid #000; padding: 3pt 4pt; font-weight: bold; }
+table.tabela td { padding: 2pt 4pt; }
+table.tabela tbody tr:last-child td { border-bottom: 1px solid #000; }
+table.tabela tr.total td { border-top: 1px solid #000; font-weight: bold; }
+table.tabela td.n, table.tabela th.n { text-align: right; }
+thead { display: table-header-group; }
+code { font-family: "Courier New", monospace; font-size: 10.5pt; }
+pre { font-family: "Courier New", monospace; font-size: 10pt; line-height: 1.2; margin: 6pt 0 12pt 1.25cm; white-space: pre-wrap; }
+ul.itens { margin: 0; padding-left: 1.9cm; }
+ul.itens li { line-height: 1.5; text-align: justify; }
+.referencias p { text-indent: 0; text-align: left; line-height: 1.15; margin-bottom: 12pt; }
+
+figure.codigo { margin: 12pt 0; }
+figure.codigo pre { margin: 0; padding: 6pt 8pt; border: 1px solid #000; font-size: 8pt; line-height: 1.25;
+  white-space: pre-wrap; break-inside: avoid; }
+figure.codigo, figure.inteira, figure.quadro { break-inside: avoid; }
+figure svg { display: block; width: 100%; height: auto; }
+ul.itens, ol.itens { margin: 0; padding-left: 1.9cm; }
+ol.itens li, ul.itens li { line-height: 1.5; text-align: justify; }
+p + ul.itens, p + ol.itens { margin-top: 0; }
+.itens + p { margin-top: 0; }
+table.quadro td p { text-indent: 0; text-align: left; line-height: 1.15; }
+</style></head><body><section class="capa folha"><div class="capa-conteudo"><div>Centro Estadual de Educação Tecnológica Paula Souza<br>Etec Uirapuru<br>Técnico em Desenvolvimento de Sistemas Integrado ao Ensino Médio</div><div class="autores">Ana Júlia Batista de Jesus e Silva<br>Julia Ribeiro da Silva<br>Kayan Yukuhiro de Nizo<br>Thayna da Silva de Farias<br>Vinicius Zidomar de Andrade Granato</div><div>DIDÁSKAROS: INTEGRAÇÃO DA GRADE HORÁRIA ENTRE A WEB E O APLICATIVO</div><div>São Paulo<br>2026</div></div></section><section class="pre folha"><div class="rosto-conteudo"><div class="autores">Ana Júlia Batista de Jesus e Silva<br>Julia Ribeiro da Silva<br>Kayan Yukuhiro de Nizo<br>Thayna da Silva de Farias<br>Vinicius Zidomar de Andrade Granato</div><div><div class="titulo-obra">DIDÁSKAROS: INTEGRAÇÃO DA GRADE HORÁRIA ENTRE A WEB E O APLICATIVO</div><br><br><div class="natureza"><p>Proposta técnica apresentada como parte do Trabalho de Conclusão de Curso do Curso Técnico em Desenvolvimento de Sistemas Integrado ao Ensino Médio da Etec Uirapuru, do Centro Paula Souza.</p><p>Orientador: Prof. Paulo Rogério Neves de Oliveira.</p></div></div><div>São Paulo<br>2026</div></div></section><section class="pre folha"><div class="titulo">SUMÁRIO</div><div class="sumario"><div class="ent prim"><span class="t"><span class="ind">1</span>INTRODUÇÃO</span><span class="n">3</span></div><div class="ent sec"><span class="t"><span class="ind">1.1</span>OBJETIVO</span><span class="n">3</span></div><div class="ent sec"><span class="t"><span class="ind">1.2</span>RESUMO DA PROPOSTA</span><span class="n">3</span></div><div class="ent prim"><span class="t"><span class="ind">2</span>SITUAÇÃO ATUAL</span><span class="n">4</span></div><div class="ent sec"><span class="t"><span class="ind">2.1</span>O QUE JÁ AJUDA</span><span class="n">4</span></div><div class="ent sec"><span class="t"><span class="ind">2.2</span>O QUE FALTA</span><span class="n">5</span></div><div class="ent prim"><span class="t"><span class="ind">3</span>SOLUÇÃO PROPOSTA: BANCO COMPARTILHADO</span><span class="n">6</span></div><div class="ent sec"><span class="t"><span class="ind">3.1</span>VISÃO GERAL</span><span class="n">6</span></div><div class="ent sec"><span class="t"><span class="ind">3.2</span>MUDANÇAS NO BANCO</span><span class="n">7</span></div><div class="ent sec"><span class="t"><span class="ind">3.3</span>API DO APLICATIVO</span><span class="n">9</span></div><div class="ent sec"><span class="t"><span class="ind">3.4</span>APLICATIVO</span><span class="n">12</span></div><div class="ent sec"><span class="t"><span class="ind">3.5</span>PRIMEIRO ACESSO DE PROFESSOR E ALUNO</span><span class="n">14</span></div><div class="ent sec"><span class="t"><span class="ind">3.6</span>AVISO DE GRADE NOVA (OPCIONAL)</span><span class="n">15</span></div><div class="ent prim"><span class="t"><span class="ind">4</span>TECNOLOGIAS</span><span class="n">16</span></div><div class="ent prim"><span class="t"><span class="ind">5</span>PASSO A PASSO E TESTES</span><span class="n">17</span></div><div class="ent sec"><span class="t"><span class="ind">5.1</span>ETAPAS</span><span class="n">17</span></div><div class="ent sec"><span class="t"><span class="ind">5.2</span>AMBIENTE DA APRESENTAÇÃO</span><span class="n">17</span></div><div class="ent sec"><span class="t"><span class="ind">5.3</span>ROTEIRO DE TESTE</span><span class="n">18</span></div><div class="ent prim"><span class="t"><span class="ind">6</span>ALTERNATIVAS E CUIDADOS</span><span class="n">19</span></div><div class="ent sec"><span class="t"><span class="ind">6.1</span>ALTERNATIVAS CONSIDERADAS</span><span class="n">19</span></div><div class="ent sec"><span class="t"><span class="ind">6.2</span>CUIDADOS</span><span class="n">19</span></div><div class="ent prim"><span class="t"><span class="ind">7</span>CONSIDERAÇÕES FINAIS</span><span class="n">20</span></div><div class="ent prim semnum"><span class="t">REFERÊNCIAS</span><span class="n">21</span></div></div></section><section class="textual"><h1 id="s1">1 INTRODUÇÃO</h1><p>O Didáskaros tem duas partes. A aplicação web é usada pela coordenação: nela são feitos os cadastros, a geração da grade pela inteligência artificial, a conferência de conflitos e a publicação (RF008, RF012 e RF017). O aplicativo é usado por professores e alunos e precisa mostrar essa grade: o horário do professor (RF019) e o horário da turma, só para leitura (RF022), conforme a documentação do projeto (SILVA <i>et al.</i>, 2026).</p><p>As duas partes são desenvolvidas em repositórios separados, e a aba Grade do aplicativo ainda está vazia. Este documento propõe uma forma simples e viável de levar a grade publicada na web até o aplicativo usando o banco de dados que as duas partes já compartilham, e descreve as tecnologias, as mudanças em cada repositório e a forma de testar e apresentar.</p><h2 id="s1-1">1.1 OBJETIVO</h2><p>Definir como a grade publicada chega ao professor e ao aluno no aplicativo, com o menor número de peças novas, sem duplicar dados e sem expor o banco de dados na rede.</p><h2 id="s1-2">1.2 RESUMO DA PROPOSTA</h2><ul class="itens"><li>A web continua sendo a única parte que grava a grade. O aplicativo só lê.</li><li>As duas APIs usam o mesmo banco MySQL, o <code>didaskaros</code>. Não há exportação, cópia nem sincronização: quando a coordenadora publica, a grade já está no banco para o aplicativo.</li><li>Uma visão SQL, a <code>vw_aula_publicada</code>, junta numa só consulta tudo que o celular precisa mostrar.</li><li>A API do aplicativo, em Spring Boot, ganha a rota <code>GET /minha-grade</code>, protegida por token.</li><li>O aplicativo, em Expo, mostra a grade por dia da semana e guarda a última cópia no aparelho para abrir sem internet.</li></ul><h1 id="s2">2 SITUAÇÃO ATUAL</h1><p>O levantamento foi feito em 29 de novembro de 2026, lendo o código dos repositórios TCC-Didaskaros-WEB e TCC-Didaskaros-MOBILE. O Quadro 1 mostra as partes do sistema e o que cada uma já faz.</p><figure class="quadro"><figcaption>Quadro 1 – Partes do sistema hoje</figcaption><table class="quadro"><colgroup><col style="width:2.6cm"><col style="width:4.2cm"><col style="width:1.4cm"><col style="width:7.8cm"></colgroup><thead><tr><th>Parte</th><th>Tecnologia</th><th>Porta</th><th>O que já faz</th></tr></thead><tbody><tr><td>Web (telas)</td><td>React 19, Vite, Tailwind CSS</td><td>5173</td><td>Telas da coordenação.</td></tr><tr><td>API da web</td><td>Node.js, Express 5, mysql2</td><td>3333</td><td>Cadastros, geração com IA, validação de conflitos e publicação da grade.</td></tr><tr><td>API do app</td><td>Java 21, Spring Boot 4, Spring Data JPA</td><td>8080</td><td>Login do professor e o início da recuperação de senha.</td></tr><tr><td>Aplicativo</td><td>Expo, React Native, Expo Router</td><td>–</td><td>Telas de login, início, planejamento, imprevisto e notificações. A aba Grade só mostra o texto “Grade”.</td></tr><tr><td>Banco</td><td>MySQL 8 ou MariaDB do XAMPP</td><td>3306</td><td>Banco <code>didaskaros</code> com 17 tabelas, criado pelo <code>database/db.sql</code> da web.</td></tr></tbody></table><div class="fonte">Fonte: Elaborado pelos autores (2026), a partir dos repositórios TCC-Didaskaros-WEB e TCC-Didaskaros-MOBILE.</div></figure><h2 id="s2-1">2.1 O QUE JÁ AJUDA</h2><p>O ponto principal é que a API do aplicativo já está configurada para o mesmo banco da web: o <code>application.properties</code> aponta para <code>jdbc:mysql://localhost:3306/didaskaros</code> e usa <code>ddl-auto=none</code>, ou seja, o Spring não cria nem altera tabelas. Além disso, o banco da web já tem quase tudo de que o aplicativo precisa:</p><ul class="itens"><li><code>grade</code>, com o campo <code>status</code> (RASCUNHO, PUBLICADA ou ARQUIVADA). Ao publicar, a web arquiva a grade publicada anterior do mesmo turno e semestre, então existe no máximo uma grade publicada por turno em cada semestre;</li><li><code>grade_aula</code>, com turma, disciplina, professor, sala, dia (0 = segunda a 4 = sexta) e a ordem da aula no turno;</li><li><code>turma_aluno</code>, que liga o aluno às turmas em que ele está;</li><li><code>professor.cod_professor</code>, <code>professor.senha_hash</code>, <code>aluno.rm</code>, <code>aluno.senha_hash</code> e <code>escola.cod_escola</code>, que são os campos que a tela de login do aplicativo já pede (código da escola, RM, e-mail e senha).</li></ul><h2 id="s2-2">2.2 O QUE FALTA</h2><p>O Quadro 2 lista o que impede hoje a grade de aparecer no aplicativo. Os itens 1 a 3 são do banco, os itens 4 e 5 são de cadastro e os itens 6 e 7 são de segurança e organização.</p><figure class="quadro"><figcaption>Quadro 2 – Lacunas encontradas</figcaption><table class="quadro"><colgroup><col style="width:1cm"><col style="width:8.5cm"><col style="width:6.5cm"></colgroup><thead><tr><th>Nº</th><th>Lacuna</th><th>Consequência</th></tr></thead><tbody><tr><td>1</td><td>O horário de cada aula (07:30, 08:20 e assim por diante) não fica no banco. A web calcula a partir do turno e da ordem, em <code>backend/src/grade/tipos.ts</code>.</td><td>O aplicativo teria que repetir a regra em Java, e as duas cópias poderiam ficar diferentes.</td></tr><tr><td>2</td><td>A tabela <code>grade</code> não guarda quando a grade foi publicada.</td><td>O aplicativo não consegue mostrar a data da publicação.</td></tr><tr><td>3</td><td>A entidade <code>Professor</code> do aplicativo usa as colunas <code>token_recuperacao</code>, <code>token_expiracao</code> e <code>token_utilizado</code>, que não existem no <code>database/db.sql</code>.</td><td>Ligado no banco da web, o login do aplicativo dá erro de coluna inexistente.</td></tr><tr><td>4</td><td>O cadastro de professor da web não pede o RM nem cria senha.</td><td>Professor cadastrado pela coordenação não consegue entrar no aplicativo.</td></tr><tr><td>5</td><td>A web ainda não tem tela de cadastro e matrícula de aluno (RF001), e a API do aplicativo não tem login de aluno.</td><td>Aluno não entra no aplicativo. Hoje só existem os alunos dos dados de exemplo.</td></tr><tr><td>6</td><td>O login do aplicativo devolve só <code>id</code> e <code>nome</code>, sem token.</td><td>Qualquer pessoa poderia pedir a grade de outro professor trocando o número.</td></tr><tr><td>7</td><td>O <code>database/bd.sql</code> do repositório mobile está vazio.</td><td>Não fica claro qual esquema vale. Um script de banco do mobile com DROP apagaria os dados da web.</td></tr></tbody></table><div class="fonte">Fonte: Elaborado pelos autores (2026), a partir dos repositórios TCC-Didaskaros-WEB e TCC-Didaskaros-MOBILE.</div></figure><h1 id="s3">3 SOLUÇÃO PROPOSTA: BANCO COMPARTILHADO</h1><p>A proposta segue o padrão de integração por banco de dados compartilhado (<i>shared database</i>), descrito por Hohpe e Woolf (2003): sistemas diferentes leem e gravam o mesmo banco, e a informação fica disponível para todos no momento em que é gravada, sem nenhuma etapa de cópia. É o caminho mais curto neste projeto porque as duas APIs já apontam para o mesmo banco e o problema é só de leitura: a web grava a grade e o aplicativo consulta.</p><p>O ponto fraco do padrão é que uma mudança no formato de uma tabela pode quebrar o outro sistema. Para diminuir esse risco, o aplicativo não lê as tabelas da grade diretamente. Ele lê uma visão criada para ele, que funciona como um contrato entre as duas equipes: se a web mudar uma tabela, basta ajustar a visão, e o aplicativo continua igual.</p><h2 id="s3-1">3.1 VISÃO GERAL</h2><p>A Figura 1 mostra o caminho da grade, da publicação na web até a tela do celular.</p><figure class="inteira"><figcaption>Figura 1 – Caminho da grade da web até o celular</figcaption>
+<svg viewBox="0 0 600 300" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif" font-size="11">
+  <defs>
+    <marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#000"/>
+    </marker>
+  </defs>
+  <text x="0" y="16" font-size="9.5" font-weight="bold" letter-spacing="0.8">COORDENAÇÃO</text>
+  <text x="0" y="186" font-size="9.5" font-weight="bold" letter-spacing="0.8">PROFESSOR E ALUNO</text>
+
+  <rect x="0" y="26" width="130" height="66" fill="#fff" stroke="#000"/>
+  <text x="65" y="50" text-anchor="middle" font-weight="bold" font-size="12">Navegador</text>
+  <text x="65" y="66" text-anchor="middle">web em React</text>
+  <text x="65" y="81" text-anchor="middle" fill="#444">porta 5173</text>
+
+  <rect x="230" y="26" width="150" height="66" fill="#fff" stroke="#000"/>
+  <text x="305" y="50" text-anchor="middle" font-weight="bold" font-size="12">API da web</text>
+  <text x="305" y="66" text-anchor="middle">Node + Express</text>
+  <text x="305" y="81" text-anchor="middle" fill="#444">porta 3333</text>
+
+  <rect x="0" y="196" width="130" height="66" fill="#fff" stroke="#000"/>
+  <text x="65" y="220" text-anchor="middle" font-weight="bold" font-size="12">Celular</text>
+  <text x="65" y="236" text-anchor="middle">app em Expo</text>
+  <text x="65" y="251" text-anchor="middle" fill="#444">React Native</text>
+
+  <rect x="230" y="196" width="150" height="66" fill="#fff" stroke="#000"/>
+  <text x="305" y="220" text-anchor="middle" font-weight="bold" font-size="12">API do app</text>
+  <text x="305" y="236" text-anchor="middle">Java + Spring Boot</text>
+  <text x="305" y="251" text-anchor="middle" fill="#444">porta 8080</text>
+
+  <path d="M470,40 L470,262 A65,12 0 0 0 600,262 L600,40" fill="#f2f2f2" stroke="#000"/>
+  <ellipse cx="535" cy="40" rx="65" ry="12" fill="#e4e4e4" stroke="#000"/>
+  <text x="535" y="76" text-anchor="middle" font-weight="bold" font-size="12">MySQL / MariaDB</text>
+  <text x="535" y="91" text-anchor="middle">banco didaskaros</text>
+  <line x1="480" y1="103" x2="590" y2="103" stroke="#888"/>
+  <text x="535" y="120" text-anchor="middle" font-family="Courier New, monospace" font-size="10.5">grade</text>
+  <text x="535" y="134" text-anchor="middle" font-family="Courier New, monospace" font-size="10.5">grade_aula</text>
+  <text x="535" y="148" text-anchor="middle" font-family="Courier New, monospace" font-size="10.5">horario_aula</text>
+  <text x="535" y="162" text-anchor="middle" font-family="Courier New, monospace" font-size="10.5">turma_aluno</text>
+  <line x1="480" y1="180" x2="590" y2="180" stroke="#888" stroke-dasharray="3 3"/>
+  <text x="535" y="204" text-anchor="middle" font-family="Courier New, monospace" font-size="10.5" font-weight="bold">vw_aula_publicada</text>
+  <text x="535" y="219" text-anchor="middle" font-size="9.5" fill="#444">visão só de leitura</text>
+
+  <line x1="130" y1="59" x2="228" y2="59" stroke="#000" marker-end="url(#seta)"/>
+  <text x="180" y="52" text-anchor="middle" font-size="10">1 publica</text>
+
+  <line x1="380" y1="59" x2="468" y2="59" stroke="#000" marker-end="url(#seta)"/>
+  <text x="424" y="52" text-anchor="middle" font-size="10">2 grava</text>
+
+  <line x1="130" y1="218" x2="228" y2="218" stroke="#000" marker-end="url(#seta)"/>
+  <text x="180" y="199" text-anchor="middle" font-size="10">3 pede a grade</text>
+  <text x="180" y="211" text-anchor="middle" font-size="10">com o token</text>
+
+  <line x1="380" y1="218" x2="468" y2="218" stroke="#000" marker-end="url(#seta)"/>
+  <text x="424" y="211" text-anchor="middle" font-size="10">4 lê a visão</text>
+
+  <line x1="228" y1="244" x2="132" y2="244" stroke="#000" stroke-dasharray="4 3" marker-end="url(#seta)"/>
+  <text x="180" y="258" text-anchor="middle" font-size="10">5 aulas em JSON</text>
+
+  <text x="300" y="292" text-anchor="middle" font-size="10" font-style="italic">O celular nunca acessa o banco: ele só conversa com a API do app.</text>
+</svg>
+<div class="fonte">Fonte: Elaborado pelos autores (2026).</div></figure><ol class="itens"><li>A coordenadora gera e confere a grade na web e clica em Publicar.</li><li>A API da web muda o status para PUBLICADA, arquiva a anterior e grava a data da publicação.</li><li>O professor ou o aluno abre a aba Grade. O aplicativo chama <code>GET /minha-grade</code> na API do app, mandando o token recebido no login.</li><li>A API do app descobre pelo token quem está pedindo e consulta a visão <code>vw_aula_publicada</code>.</li><li>O aplicativo recebe as aulas em JSON, mostra por dia e guarda uma cópia no aparelho.</li></ol><p>Três regras valem para as duas equipes:</p><ul class="itens"><li>só a API da web grava nas tabelas da grade. A API do app só lê, e grava apenas a senha e os dados de recuperação de professor e aluno;</li><li>o celular nunca se conecta ao MySQL. Ele só conversa com a API do app por HTTP, e a senha do banco não vai para dentro do aplicativo;</li><li>o esquema oficial é o <code>database/db.sql</code> do repositório web. Qualquer coluna nova, inclusive as que o aplicativo precisar, entra nele.</li></ul><h2 id="s3-2">3.2 MUDANÇAS NO BANCO</h2><p>As mudanças ficam no repositório web, em dois lugares: no <code>database/db.sql</code>, para banco novo, e no <code>backend/src/atualizar-banco.ts</code>, para banco que já existe. Esse arquivo já é usado na recuperação de senha: ele confere se a coluna ou a tabela existe quando a API sobe e cria o que faltar, sem apagar nada. O Código 1 mostra as tabelas e colunas novas.</p><figure class="codigo"><figcaption>Código 1 – Tabela de horários, data de publicação e colunas da recuperação de senha do app</figcaption><pre>-- horario de cada aula do turno. a API da web preenche sozinha ao subir
+CREATE TABLE horario_aula (
+  turno   ENUM(&#x27;MANHA&#x27;,&#x27;TARDE&#x27;,&#x27;NOITE&#x27;) NOT NULL,
+  ordem   TINYINT NOT NULL,              -- 0 = primeira aula do turno
+  inicio  TIME NOT NULL,
+  fim     TIME NOT NULL,
+  PRIMARY KEY (turno, ordem)
+);
+
+-- qnd a grade foi publicada, a web preenche no PATCH /api/grades/:id/status
+ALTER TABLE grade ADD COLUMN publicada_em DATETIME NULL;
+
+-- colunas q a entidade Professor do app ja espera. no aluno entram as mesmas
+ALTER TABLE professor
+  ADD COLUMN token_recuperacao CHAR(64) NULL,
+  ADD COLUMN token_expiracao   DATETIME NULL,
+  ADD COLUMN token_utilizado   BOOLEAN NOT NULL DEFAULT FALSE;</pre><div class="fonte">Fonte: Elaborado pelos autores (2026).</div></figure><p>A tabela <code>horario_aula</code> é preenchida pela própria API da web com a função <code>intervaloAula</code>, que já existe. Assim a regra dos horários continua num lugar só, o <code>tipos.ts</code>, e o banco guarda apenas o resultado. No mesmo arquivo de rotas da publicação entra a gravação de <code>publicada_em</code>, como mostra o Código 2.</p><figure class="codigo"><figcaption>Código 2 – Preenchimento dos horários e da data de publicação na API da web</figcaption><pre>import { hhmm, intervaloAula, type Turno } from &quot;./grade/tipos.js&quot;;
+
+// copia pro banco o horario de cada aula, o app nao precisa saber a regra do CPS
+for (const turno of [&quot;MANHA&quot;, &quot;TARDE&quot;, &quot;NOITE&quot;] as Turno[]) {
+  for (let ordem = 0; ordem &lt; 8; ordem++) {
+    const { inicio, fim } = intervaloAula(turno, ordem);
+    await exec(
+      &quot;REPLACE INTO horario_aula (turno, ordem, inicio, fim) VALUES (?, ?, ?, ?)&quot;,
+      [turno, ordem, hhmm(inicio), hhmm(fim)],
+    );
+  }
+}
+
+// e na publicacao (routes/grades.ts), junto com o status
+await exec(
+  `UPDATE grade SET status = ?,
+     publicada_em = IF(? = &#x27;PUBLICADA&#x27;, NOW(), publicada_em)
+   WHERE id = ?`,
+  [status, status, id], conn,
+);</pre><div class="fonte">Fonte: Elaborado pelos autores (2026).</div></figure><p>A visão do Código 3 junta a grade publicada com o nome da turma, da disciplina, do professor, da sala e o horário da aula. Ela também esconde uma grade publicada de semestre anterior quando já existe uma mais nova no mesmo turno. Funciona no MySQL 8 e no MariaDB do XAMPP.</p><figure class="codigo"><figcaption>Código 3 – Visão com as aulas publicadas</figcaption><pre>CREATE OR REPLACE VIEW vw_aula_publicada AS
+SELECT g.id AS grade_id, g.escola_id, g.turno, g.ano, g.semestre, g.publicada_em,
+       ga.dia, ga.ordem,
+       TIME_FORMAT(h.inicio, &#x27;%H:%i&#x27;) AS inicio,
+       TIME_FORMAT(h.fim, &#x27;%H:%i&#x27;)    AS fim,
+       ga.turma_id,      t.codigo AS turma,
+       ga.disciplina_id, d.nome   AS disciplina, d.sigla,
+       ga.professor_id,  p.nome   AS professor,
+       ga.sala_id,       s.nome   AS sala
+FROM grade g
+JOIN grade_aula   ga ON ga.grade_id = g.id
+JOIN horario_aula h  ON h.turno = g.turno AND h.ordem = ga.ordem
+JOIN turma        t  ON t.id = ga.turma_id
+JOIN disciplina   d  ON d.id = ga.disciplina_id
+JOIN professor    p  ON p.id = ga.professor_id
+JOIN sala         s  ON s.id = ga.sala_id
+WHERE g.status = &#x27;PUBLICADA&#x27;
+  -- se tem grade publicada de semestre mais novo no mesmo turno, a antiga some
+  AND NOT EXISTS (
+    SELECT 1 FROM grade g2
+    WHERE g2.escola_id = g.escola_id AND g2.turno = g.turno
+      AND g2.status = &#x27;PUBLICADA&#x27;
+      AND (g2.ano &gt; g.ano OR (g2.ano = g.ano AND g2.semestre &gt; g.semestre))
+  );</pre><div class="fonte">Fonte: Elaborado pelos autores (2026).</div></figure><p>Com a visão, as consultas do aplicativo ficam curtas (Código 4). Um professor pode ter aula em mais de um turno, por isso a consulta dele não filtra turno: junta todas as grades publicadas e ordena por dia e horário.</p><figure class="codigo"><figcaption>Código 4 – Consultas do professor e do aluno</figcaption><pre>-- professor: todas as aulas dele, de qualquer turno
+SELECT * FROM vw_aula_publicada
+WHERE professor_id = ?
+ORDER BY dia, inicio;
+
+-- aluno: as aulas das turmas em q ele esta matriculado
+SELECT v.* FROM vw_aula_publicada v
+JOIN turma_aluno ta ON ta.turma_id = v.turma_id
+WHERE ta.aluno_id = ?
+ORDER BY v.dia, v.inicio;</pre><div class="fonte">Fonte: Elaborado pelos autores (2026).</div></figure><p>Por fim, é recomendado que a API do app use um usuário próprio do banco, com permissão só para o que ela precisa (Código 5). Isso atende o RNF005 e garante na prática a primeira regra da seção 3.1: mesmo com um erro no código Java, o aplicativo não consegue alterar uma grade. A visão roda com as permissões de quem a criou, então o usuário do app não precisa de acesso às tabelas da grade. Como o JPA grava todas as colunas da entidade ao salvar, a entidade <code>Professor</code> precisa da anotação <code>@DynamicUpdate</code> para atualizar só as colunas permitidas. Na apresentação, se faltar tempo, dá para continuar com o usuário <code>root</code>.</p><figure class="codigo"><figcaption>Código 5 – Usuário do banco só para a API do app</figcaption><pre>CREATE USER IF NOT EXISTS &#x27;didaskaros_app&#x27;@&#x27;localhost&#x27;
+  IDENTIFIED BY &#x27;troque-esta-senha&#x27;;
+
+GRANT SELECT ON didaskaros.vw_aula_publicada TO &#x27;didaskaros_app&#x27;@&#x27;localhost&#x27;;
+GRANT SELECT ON didaskaros.turma_aluno       TO &#x27;didaskaros_app&#x27;@&#x27;localhost&#x27;;
+GRANT SELECT ON didaskaros.escola            TO &#x27;didaskaros_app&#x27;@&#x27;localhost&#x27;;
+GRANT SELECT,
+      UPDATE (senha_hash, token_recuperacao, token_expiracao, token_utilizado)
+  ON didaskaros.professor TO &#x27;didaskaros_app&#x27;@&#x27;localhost&#x27;;
+GRANT SELECT,
+      UPDATE (senha_hash, token_recuperacao, token_expiracao, token_utilizado)
+  ON didaskaros.aluno TO &#x27;didaskaros_app&#x27;@&#x27;localhost&#x27;;</pre><div class="fonte">Fonte: Elaborado pelos autores (2026).</div></figure><h2 id="s3-3">3.3 API DO APLICATIVO</h2><p>A API do aplicativo continua em Spring Boot. O Quadro 3 mostra as rotas que o aplicativo vai usar.</p><figure class="quadro"><figcaption>Quadro 3 – Rotas da API do app</figcaption><table class="quadro"><colgroup><col style="width:2cm"><col style="width:3.6cm"><col style="width:10.4cm"></colgroup><thead><tr><th>Método</th><th>Rota</th><th>O que faz</th></tr></thead><tbody><tr><td>POST</td><td><code>/login</code></td><td>Recebe código da escola, RM, e-mail e senha. Procura primeiro em <code>professor</code> e depois em <code>aluno</code>. Devolve <code>id</code>, <code>nome</code>, <code>perfil</code> (PROFESSOR ou ALUNO) e um token JWT.</td></tr><tr><td>GET</td><td><code>/minha-grade</code></td><td>Com o token no cabeçalho <code>Authorization</code>, devolve as aulas publicadas de quem está logado.</td></tr><tr><td>POST</td><td><code>/recuperar-senha</code></td><td>Já existe. Passa a valer também para aluno e serve de primeiro acesso (seção 3.5).</td></tr></tbody></table><div class="fonte">Fonte: Elaborado pelos autores (2026).</div></figure><p>Para ler a visão, a proposta usa o <code>JdbcClient</code> do Spring. Ele já vem junto com o Spring Data JPA que o projeto usa, então não é preciso nenhuma dependência nova para isso. Ele também preenche o <code>record</code> direto pelo nome das colunas (Código 6).</p><figure class="codigo"><figcaption>Código 6 – Leitura da visão na API do app</figcaption><pre>public record Aula(int dia, String inicio, String fim, String disciplina,
+                   String sigla, String turma, String sala, String professor,
+                   String turno) {}
+
+@Repository
+public class GradeRepository {
+    private final JdbcClient jdbc;
+
+    public GradeRepository(JdbcClient jdbc) { this.jdbc = jdbc; }
+
+    public List&lt;Aula&gt; doProfessor(int professorId) {
+        return jdbc.sql(&quot;&quot;&quot;
+                SELECT dia, inicio, fim, disciplina, sigla, turma, sala,
+                       professor, turno
+                FROM vw_aula_publicada
+                WHERE professor_id = ?
+                ORDER BY dia, inicio&quot;&quot;&quot;)
+            .param(professorId)
+            .query(Aula.class)
+            .list();
+    }
+
+    public List&lt;Aula&gt; doAluno(int alunoId) {
+        return jdbc.sql(&quot;&quot;&quot;
+                SELECT v.dia, v.inicio, v.fim, v.disciplina, v.sigla, v.turma, v.sala,
+                       v.professor, v.turno
+                FROM vw_aula_publicada v
+                JOIN turma_aluno ta ON ta.turma_id = v.turma_id
+                WHERE ta.aluno_id = ?
+                ORDER BY v.dia, v.inicio&quot;&quot;&quot;)
+            .param(alunoId)
+            .query(Aula.class)
+            .list();
+    }
+}</pre><div class="fonte">Fonte: Elaborado pelos autores (2026).</div></figure><p>O token é gerado no login e conferido a cada pedido, com a biblioteca jjwt (Código 7). O login atual só precisa trocar a resposta para incluir o perfil e o token. As dependências entram no <code>pom.xml</code> (Código 8).</p><figure class="codigo"><figcaption>Código 7 – Geração e leitura do token na API do app</figcaption><pre>@Service
+public class TokenService {
+    public record Sessao(int id, String perfil) {}
+
+    private final SecretKey chave;
+
+    // app.jwt-secret fica no application.properties, com 32 caracteres ou mais
+    public TokenService(@Value(&quot;${app.jwt-secret}&quot;) String segredo) {
+        this.chave = Keys.hmacShaKeyFor(segredo.getBytes(StandardCharsets.UTF_8));
+    }
+
+    public String gerar(int id, String perfil) {
+        return Jwts.builder()
+                .subject(String.valueOf(id))
+                .claim(&quot;perfil&quot;, perfil)                     // PROFESSOR ou ALUNO
+                .expiration(Date.from(Instant.now().plus(30, ChronoUnit.DAYS)))
+                .signWith(chave)
+                .compact();
+    }
+
+    public Sessao ler(String authorization) {
+        if (authorization == null || !authorization.startsWith(&quot;Bearer &quot;)) {
+            return null;
+        }
+        try {
+            Claims dados = Jwts.parser().verifyWith(chave).build()
+                    .parseSignedClaims(authorization.substring(7)).getPayload();
+            return new Sessao(Integer.parseInt(dados.getSubject()),
+                              dados.get(&quot;perfil&quot;, String.class));
+        } catch (JwtException | IllegalArgumentException e) {
+            return null;
+        }
+    }
+}</pre><div class="fonte">Fonte: Elaborado pelos autores (2026).</div></figure><figure class="codigo"><figcaption>Código 8 – Dependências da jjwt no pom.xml (0.12.6 ou mais nova)</figcaption><pre>&lt;dependency&gt;
+  &lt;groupId&gt;io.jsonwebtoken&lt;/groupId&gt;
+  &lt;artifactId&gt;jjwt-api&lt;/artifactId&gt;
+  &lt;version&gt;0.12.6&lt;/version&gt;
+&lt;/dependency&gt;
+&lt;dependency&gt;
+  &lt;groupId&gt;io.jsonwebtoken&lt;/groupId&gt;
+  &lt;artifactId&gt;jjwt-impl&lt;/artifactId&gt;
+  &lt;version&gt;0.12.6&lt;/version&gt;
+  &lt;scope&gt;runtime&lt;/scope&gt;
+&lt;/dependency&gt;
+&lt;dependency&gt;
+  &lt;groupId&gt;io.jsonwebtoken&lt;/groupId&gt;
+  &lt;artifactId&gt;jjwt-jackson&lt;/artifactId&gt;
+  &lt;version&gt;0.12.6&lt;/version&gt;
+  &lt;scope&gt;runtime&lt;/scope&gt;
+&lt;/dependency&gt;</pre><div class="fonte">Fonte: Elaborado pelos autores (2026).</div></figure><p>O Código 9 mostra a rota da grade, e o Código 10 mostra um exemplo de pedido e de resposta.</p><figure class="codigo"><figcaption>Código 9 – Rota GET /minha-grade</figcaption><pre>@RestController
+public class GradeController {
+    private final GradeRepository grades;
+    private final TokenService tokens;
+
+    public GradeController(GradeRepository grades, TokenService tokens) {
+        this.grades = grades;
+        this.tokens = tokens;
+    }
+
+    @GetMapping(&quot;/minha-grade&quot;)
+    public ResponseEntity&lt;?&gt; minhaGrade(
+            @RequestHeader(value = &quot;Authorization&quot;, required = false) String auth) {
+        var sessao = tokens.ler(auth);
+        if (sessao == null) {
+            return ResponseEntity.status(401)
+                    .body(Map.of(&quot;erro&quot;, &quot;Faça login de novo.&quot;));
+        }
+        var aulas = sessao.perfil().equals(&quot;PROFESSOR&quot;)
+                ? grades.doProfessor(sessao.id())
+                : grades.doAluno(sessao.id());
+        return ResponseEntity.ok(Map.of(&quot;aulas&quot;, aulas));
+    }
+}</pre><div class="fonte">Fonte: Elaborado pelos autores (2026).</div></figure><figure class="codigo"><figcaption>Código 10 – Exemplo de pedido e resposta da rota GET /minha-grade</figcaption><pre>GET http://192.168.0.10:8080/minha-grade
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9...
+
+200 OK
+{
+  &quot;aulas&quot;: [
+    { &quot;dia&quot;: 0, &quot;inicio&quot;: &quot;07:30&quot;, &quot;fim&quot;: &quot;08:20&quot;, &quot;disciplina&quot;: &quot;Programação Web&quot;,
+      &quot;sigla&quot;: &quot;PW&quot;, &quot;turma&quot;: &quot;3DS&quot;, &quot;sala&quot;: &quot;Lab. Informática 1&quot;,
+      &quot;professor&quot;: &quot;Lucas Ramos&quot;, &quot;turno&quot;: &quot;MANHA&quot; },
+    { &quot;dia&quot;: 0, &quot;inicio&quot;: &quot;08:20&quot;, &quot;fim&quot;: &quot;09:10&quot;, &quot;disciplina&quot;: &quot;Programação Web&quot;,
+      &quot;sigla&quot;: &quot;PW&quot;, &quot;turma&quot;: &quot;3DS&quot;, &quot;sala&quot;: &quot;Lab. Informática 1&quot;,
+      &quot;professor&quot;: &quot;Lucas Ramos&quot;, &quot;turno&quot;: &quot;MANHA&quot; }
+  ]
+}</pre><div class="fonte">Fonte: Elaborado pelos autores (2026).</div></figure><h2 id="s3-4">3.4 APLICATIVO</h2><p>A tela <code>src/app/(tabs)/grade.tsx</code> passa a:</p><ul class="itens"><li>buscar a grade ao abrir a aba, com o <code>useFocusEffect</code> do Expo Router, e ao puxar a lista para baixo, com o <code>RefreshControl</code>;</li><li>mostrar uma faixa com os dias (Seg a Sex) e, embaixo, um cartão por aula com horário, disciplina e sala. Para o professor, o cartão mostra a turma; para o aluno, o professor;</li><li>guardar a última resposta com o AsyncStorage. Sem internet, a tela mostra a cópia salva com um aviso;</li><li>comparar a resposta nova com a salva e, se mudou, mostrar o aviso “A grade foi atualizada”.</li></ul><p>O token do login fica guardado no <code>expo-secure-store</code>, que usa o armazenamento seguro do Android e do iOS. O Código 11 é o serviço que busca a grade, e o Código 12 é o esqueleto da tela.</p><figure class="codigo"><figcaption>Código 11 – Serviço da grade no aplicativo (src/services/grade.ts)</figcaption><pre>import AsyncStorage from &quot;@react-native-async-storage/async-storage&quot;;
+
+export type Aula = {
+  dia: number; inicio: string; fim: string; disciplina: string; sigla: string;
+  turma: string; sala: string; professor: string; turno: string;
+};
+
+// dia 0 = segunda, igual na web
+export const DIAS = [&quot;Seg&quot;, &quot;Ter&quot;, &quot;Qua&quot;, &quot;Qui&quot;, &quot;Sex&quot;];
+const CHAVE = &quot;grade-salva&quot;;
+
+// busca na API, se nao conseguir usa a ultima grade q ficou salva no celular
+export async function carregarGrade(apiUrl: string, token: string) {
+  const salva = await AsyncStorage.getItem(CHAVE);
+  try {
+    const resposta = await fetch(`${apiUrl}/minha-grade`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!resposta.ok) throw new Error(`Erro do servidor (${resposta.status})`);
+    const { aulas } = (await resposta.json()) as { aulas: Aula[] };
+    const nova = JSON.stringify(aulas);
+    await AsyncStorage.setItem(CHAVE, nova);
+    return { aulas, offline: false, mudou: salva !== null &amp;&amp; salva !== nova };
+  } catch (erro) {
+    if (salva) {
+      return { aulas: JSON.parse(salva) as Aula[], offline: true, mudou: false };
+    }
+    throw erro;
+  }
+}</pre><div class="fonte">Fonte: Elaborado pelos autores (2026).</div></figure><figure class="codigo"><figcaption>Código 12 – Esqueleto da tela da grade (src/app/(tabs)/grade.tsx)</figcaption><pre>type Estado = Awaited&lt;ReturnType&lt;typeof carregarGrade&gt;&gt;;
+
+export default function Grade() {
+  const [dia, setDia] = useState(0);
+  const [estado, setEstado] = useState&lt;Estado&gt;();
+  const [carregando, setCarregando] = useState(false);
+
+  const atualizar = useCallback(async () =&gt; {
+    setCarregando(true);
+    try {
+      const token = (await SecureStore.getItemAsync(&quot;token&quot;)) ?? &quot;&quot;;
+      setEstado(await carregarGrade(API_URL, token));
+    } finally {
+      setCarregando(false);
+    }
+  }, []);
+
+  // recarrega toda vez q a aba Grade aparece na tela
+  useFocusEffect(useCallback(() =&gt; { atualizar(); }, [atualizar]));
+
+  const doDia = estado?.aulas.filter((a) =&gt; a.dia === dia) ?? [];
+  return (
+    &lt;FlatList
+      data={doDia}
+      refreshControl={
+        &lt;RefreshControl refreshing={carregando} onRefresh={atualizar} /&gt;
+      }
+      ListHeaderComponent={
+        &lt;SeletorDeDia dia={dia} onChange={setDia} aviso={estado} /&gt;
+      }
+      ListEmptyComponent={&lt;Text&gt;Nenhuma aula publicada neste dia.&lt;/Text&gt;}
+      renderItem={({ item }) =&gt; &lt;CartaoAula aula={item} /&gt;}
+    /&gt;
+  );
+}</pre><div class="fonte">Fonte: Elaborado pelos autores (2026).</div></figure><h2 id="s3-5">3.5 PRIMEIRO ACESSO DE PROFESSOR E ALUNO</h2><p>Para entrar no aplicativo, o professor precisa de RM e senha. A proposta é:</p><ul class="itens"><li>no cadastro de professor da web entra o campo RM, gravado em <code>cod_professor</code>, coluna que já existe. A coordenação não define senha;</li><li>no aplicativo, o “Esqueci minha senha” também serve de primeiro acesso: o professor informa o e-mail que a coordenação cadastrou, recebe o código e cria a senha. Assim nenhuma senha passa pela coordenação;</li><li>para os alunos falta a tela de cadastro e matrícula na web (RF001). Enquanto ela não existe, os alunos de exemplo do <code>npm run db:setup</code> servem para a demonstração;</li><li>para a banca, o <code>db:setup</code> pode gravar uma senha de demonstração nos professores e alunos de exemplo, do mesmo jeito que já faz com a coordenadora. O <code>bcryptjs</code> da web e o BCrypt do Spring usam o mesmo formato de hash, então a senha gravada por um é aceita pelo outro.</li></ul><h2 id="s3-6">3.6 AVISO DE GRADE NOVA (OPCIONAL)</h2><p>As seções anteriores já atendem o RF019 e o RF022: sempre que é aberto, o aplicativo mostra a grade publicada mais recente. O aviso por notificação (RF023, de prioridade Importante) pode vir numa segunda etapa, também passando pelo banco:</p><ol class="itens"><li>o aplicativo pede permissão, pega o token de notificação com o <code>expo-notifications</code> e manda para a API do app, que grava numa tabela <code>dispositivo_push</code> (perfil, id do usuário e token);</li><li>quando a coordenadora publica, a API da web lê os tokens dos professores e dos alunos das turmas daquela grade e manda um pedido para o serviço de notificações da Expo, em <code>https://exp.host/--/api/v2/push/send</code>.</li></ol><p>Essa etapa exige um <i>development build</i> (o projeto já tem o <code>expo-dev-client</code>), um projeto no EAS e, no Android, as credenciais do Firebase Cloud Messaging, porque a notificação não funciona pelo Expo Go no Android. Por isso ela fica para depois que a grade estiver aparecendo.</p><h1 id="s4">4 TECNOLOGIAS</h1><p>O Quadro 4 lista as tecnologias da integração. A maior parte já está nos dois projetos. As novas são a visão SQL, a jjwt na API do app e três bibliotecas da Expo no aplicativo.</p><figure class="quadro"><figcaption>Quadro 4 – Tecnologias usadas na integração</figcaption><table class="quadro"><colgroup><col style="width:4.6cm"><col style="width:2.4cm"><col style="width:6.6cm"><col style="width:2.4cm"></colgroup><thead><tr><th>Tecnologia</th><th>Onde</th><th>Para que</th><th>Situação</th></tr></thead><tbody><tr><td>MySQL 8 ou MariaDB 10.4 (XAMPP)</td><td>Banco</td><td>Banco único das duas APIs.</td><td>Já usado</td></tr><tr><td>Visão SQL (VIEW)</td><td>Banco</td><td>Junta as aulas publicadas numa consulta e serve de contrato entre web e app.</td><td>Novo</td></tr><tr><td>Node.js, Express e mysql2</td><td>API da web</td><td>Grava a grade, a data da publicação e a tabela de horários.</td><td>Já usado</td></tr><tr><td>Spring Boot 4 com JdbcClient</td><td>API do app</td><td>Lê a visão. Vem com o Spring Data JPA do projeto.</td><td>Já usado</td></tr><tr><td>jjwt</td><td>API do app</td><td>Gera e confere o token do login.</td><td>Novo</td></tr><tr><td>BCrypt (spring-security-crypto)</td><td>API do app</td><td>Confere a senha. Mesmo formato do bcryptjs da web.</td><td>Já usado</td></tr><tr><td>Expo, React Native e fetch</td><td>Aplicativo</td><td>Chama a API e mostra a grade.</td><td>Já usado</td></tr><tr><td>Expo Router (useFocusEffect)</td><td>Aplicativo</td><td>Recarrega a grade quando a aba aparece.</td><td>Já usado</td></tr><tr><td>AsyncStorage</td><td>Aplicativo</td><td>Guarda a última grade para abrir sem internet.</td><td>Novo</td></tr><tr><td>expo-secure-store</td><td>Aplicativo</td><td>Guarda o token do login em lugar seguro.</td><td>Novo</td></tr><tr><td>expo-notifications</td><td>Aplicativo</td><td>Aviso de grade nova (etapa opcional).</td><td>Novo, opcional</td></tr></tbody></table><div class="fonte">Fonte: Elaborado pelos autores (2026).</div></figure><p>As bibliotecas da Expo devem ser instaladas com <code>npx expo install</code> (por exemplo, <code>npx expo install @react-native-async-storage/async-storage expo-secure-store</code>), que escolhe a versão compatível com o SDK do projeto.</p><h1 id="s5">5 PASSO A PASSO E TESTES</h1><h2 id="s5-1">5.1 ETAPAS</h2><p>O Quadro 5 mostra a ordem sugerida. As etapas da web e do mobile podem andar ao mesmo tempo, desde que a visão (etapa 1) fique pronta primeiro, porque ela é o contrato entre as duas.</p><figure class="quadro"><figcaption>Quadro 5 – Etapas da integração, em ordem</figcaption><table class="quadro"><colgroup><col style="width:1cm"><col style="width:2.4cm"><col style="width:12.6cm"></colgroup><thead><tr><th>Nº</th><th>Repositório</th><th>O que fazer</th></tr></thead><tbody><tr><td>1</td><td>Web</td><td>Criar <code>horario_aula</code>, <code>grade.publicada_em</code>, as colunas de recuperação de professor e aluno e a visão, no <code>db.sql</code> e no <code>atualizar-banco.ts</code>.</td></tr><tr><td>2</td><td>Web</td><td>Gravar <code>publicada_em</code> ao publicar e preencher <code>horario_aula</code> quando a API sobe.</td></tr><tr><td>3</td><td>Web</td><td>Campo RM no cadastro de professor e senha de demonstração no <code>db:setup</code>.</td></tr><tr><td>4</td><td>Web</td><td>Teste de API: publicar uma grade e conferir que a visão devolve as mesmas aulas.</td></tr><tr><td>5</td><td>Mobile</td><td>Tirar o <code>database/bd.sql</code> e indicar no README que o esquema é o da web.</td></tr><tr><td>6</td><td>Mobile</td><td>Login de professor e aluno com token (jjwt) e <code>@DynamicUpdate</code> na entidade.</td></tr><tr><td>7</td><td>Mobile</td><td><code>GradeRepository</code> e rota <code>GET /minha-grade</code>.</td></tr><tr><td>8</td><td>Mobile</td><td>Tela <code>grade.tsx</code>, serviço <code>grade.ts</code> com AsyncStorage e token no SecureStore.</td></tr><tr><td>9</td><td>Os dois</td><td>Teste de ponta a ponta (seção 5.3).</td></tr><tr><td>10</td><td>Os dois</td><td>Opcional: notificação de grade nova (seção 3.6).</td></tr></tbody></table><div class="fonte">Fonte: Elaborado pelos autores (2026).</div></figure><h2 id="s5-2">5.2 AMBIENTE DA APRESENTAÇÃO</h2><ul class="itens"><li>tudo roda no notebook: o MySQL do XAMPP, o <code>npm run dev</code> da web e o <code>mvnw spring-boot:run</code> da API do app, na porta 8080;</li><li>o celular entra na mesma rede Wi-Fi do notebook. No <code>.env</code> do aplicativo, <code>EXPO_PUBLIC_API_URL</code> recebe o IP do notebook com a porta 8080;</li><li>a porta 8080 precisa ser liberada no Firewall do Windows (Código 13);</li><li>rede de escola costuma bloquear a conexão entre aparelhos. O plano B é ligar o roteador do próprio celular e conectar o notebook nele.</li></ul><figure class="codigo"><figcaption>Código 13 – Liberação da porta e consulta do IP no notebook</figcaption><pre># PowerShell como administrador, no notebook da apresentacao
+New-NetFirewallRule -DisplayName &quot;Didaskaros API do app&quot; -Direction Inbound `
+  -Protocol TCP -LocalPort 8080 -Action Allow -Profile Private
+
+# IP do notebook na rede, vai no .env do app: EXPO_PUBLIC_API_URL=http://&lt;IP&gt;:8080
+ipconfig | Select-String &quot;IPv4&quot;</pre><div class="fonte">Fonte: Elaborado pelos autores (2026).</div></figure><h2 id="s5-3">5.3 ROTEIRO DE TESTE</h2><p>O roteiro do Quadro 6 confere a integração de ponta a ponta e também serve de roteiro para a banca.</p><figure class="quadro"><figcaption>Quadro 6 – Roteiro de teste de ponta a ponta</figcaption><table class="quadro"><colgroup><col style="width:1cm"><col style="width:7cm"><col style="width:8cm"></colgroup><thead><tr><th>Nº</th><th>Ação</th><th>Resultado esperado</th></tr></thead><tbody><tr><td>1</td><td>Na web, publicar a grade da manhã.</td><td>Status PUBLICADA e <code>publicada_em</code> preenchido.</td></tr><tr><td>2</td><td>No aplicativo, entrar como um professor dessa grade.</td><td>A aba Grade mostra as mesmas aulas da visualização por professor da web.</td></tr><tr><td>3</td><td>No aplicativo, entrar como um aluno do 1DS.</td><td>Aparecem as aulas da turma 1DS, com o nome dos professores.</td></tr><tr><td>4</td><td>Na web, ajustar a grade pela IA e publicar a nova versão.</td><td>Ao voltar para a aba Grade, aparece “A grade foi atualizada” com as aulas novas.</td></tr><tr><td>5</td><td>Ligar o modo avião e abrir o aplicativo.</td><td>A grade salva aparece, com o aviso de sem conexão.</td></tr><tr><td>6</td><td>Chamar <code>GET /minha-grade</code> sem token.</td><td>Resposta 401.</td></tr><tr><td>7</td><td>Entrar com um professor sem aula publicada.</td><td>Lista vazia com a mensagem de nenhuma aula.</td></tr></tbody></table><div class="fonte">Fonte: Elaborado pelos autores (2026).</div></figure><p>Os itens 1 e 6 podem virar testes automáticos: o <code>npm run test:api</code> da web já recria um banco de teste e publica grades, então basta conferir também o resultado da visão. Na API do app, o <code>spring-boot-starter-test</code> já instalado permite testar a rota com o MockMvc.</p><h1 id="s6">6 ALTERNATIVAS E CUIDADOS</h1><h2 id="s6-1">6.1 ALTERNATIVAS CONSIDERADAS</h2><figure class="quadro"><figcaption>Quadro 7 – Outras formas avaliadas</figcaption><table class="quadro"><colgroup><col style="width:5cm"><col style="width:11cm"></colgroup><thead><tr><th>Alternativa</th><th>Por que não foi a escolhida</th></tr></thead><tbody><tr><td>Aplicativo conectar direto no MySQL</td><td>O React Native não tem driver de MySQL, e a senha do banco ficaria dentro do aplicativo. As variáveis <code>EXPO_PUBLIC_</code> vão junto no pacote instalado, então qualquer pessoa com o aplicativo teria acesso ao banco.</td></tr><tr><td>Exportar a grade em PDF ou JSON e mandar para o aplicativo</td><td>Fica desatualizada a cada publicação e depende de alguém mandar o arquivo. Não atende o RF019 e o RF022 de forma automática.</td></tr><tr><td>Copiar a grade para um banco na nuvem (Firebase, Supabase)</td><td>Seriam dois bancos com a mesma informação, mais uma conta e uma sincronização para manter. Só compensa se o aplicativo precisar funcionar com o notebook desligado.</td></tr><tr><td>Aplicativo usar a API da web (Node) direto</td><td>Funciona e é o plano B: a mesma consulta vira uma rota no Express. Não foi a primeira opção porque a equipe do aplicativo já tem a API em Spring Boot com o login pronto, e assim cada equipe continua mexendo só no próprio repositório.</td></tr></tbody></table><div class="fonte">Fonte: Elaborado pelos autores (2026).</div></figure><h2 id="s6-2">6.2 CUIDADOS</h2><ul class="itens"><li>o <code>npm run db:setup</code> apaga e recria o banco <code>didaskaros</code>. Como as duas APIs usam o mesmo banco, isso apaga também o que o aplicativo gravou, como as senhas dos professores. Na máquina da apresentação, ele não deve ser rodado;</li><li>antes de mudar uma tabela da grade, é preciso conferir se a visão continua funcionando. O teste de API da etapa 4 avisa se ela quebrar;</li><li>o dia da semana é um número (0 = segunda). As duas pontas devem usar a mesma lista de nomes, de segunda a sexta;</li><li>o IP do notebook muda de uma rede para outra, então o <code>.env</code> do aplicativo precisa ser conferido no dia;</li><li>o <code>.env</code> do aplicativo está no Git. Enquanto ele só tiver endereços, não há problema, mas nenhuma senha deve ir para ele.</li></ul><h1 id="s7">7 CONSIDERAÇÕES FINAIS</h1><p>A forma mais simples de levar a grade ao aplicativo é aproveitar o que o projeto já tem: as duas APIs no mesmo banco e a grade publicada já gravada nele. Com uma tabela de horários, uma coluna de data e uma visão no banco, uma rota na API do app e a tela da grade no aplicativo, o professor e o aluno passam a ver a grade no momento em que a coordenadora publica, sem cópia de dados e sem expor o banco.</p><p>Os pontos que pedem mais atenção não são da grade em si, mas do acesso: o RM e o primeiro acesso do professor, o cadastro de aluno na web e o token no login do aplicativo. Resolvidos esses pontos, a notificação de grade nova pode ser somada depois sem mudar nada do que foi descrito aqui.</p></section><section class="referencias textual"><h1 id="refs" style="text-align:center">REFERÊNCIAS</h1><p>EXPO. <b>Expo documentation</b>. [<i>S. l.</i>]: 650 Industries, 2026. Disponível em: https://docs.expo.dev. Acesso em: 29 nov. 2026.</p><p>EXPO. <b>Push notifications overview</b>. [<i>S. l.</i>]: 650 Industries, 2026. Disponível em: https://docs.expo.dev/push-notifications/overview/. Acesso em: 29 nov. 2026.</p><p>HOHPE, Gregor; WOOLF, Bobby. <b>Enterprise integration patterns</b>: designing, building, and deploying messaging solutions. Boston: Addison-Wesley, 2003.</p><p>JJWT. <b>Java JWT</b>: JSON Web Token for Java and Android. [<i>S. l.</i>], 2026. Disponível em: https://github.com/jwtk/jjwt. Acesso em: 29 nov. 2026.</p><p>ORACLE. <b>MySQL 8.0 reference manual</b>: CREATE VIEW statement. [<i>S. l.</i>]: Oracle, 2026. Disponível em: https://dev.mysql.com/doc/refman/8.0/en/create-view.html. Acesso em: 29 nov. 2026.</p><p>REACT NATIVE ASYNC STORAGE. <b>Async Storage</b>. [<i>S. l.</i>], 2026. Disponível em: https://react-native-async-storage.github.io/async-storage/. Acesso em: 29 nov. 2026.</p><p>SILVA, Ana Júlia Batista de Jesus e <i>et al.</i> <b>Didáskaros</b>: sistema automatizado de gestão de grades horárias. 2026. Documentação do Trabalho de Conclusão de Curso (Técnico em Desenvolvimento de Sistemas Integrado ao Ensino Médio) – Etec Uirapuru, Centro Paula Souza, São Paulo, 2026.</p><p>SPRING. <b>Spring Framework reference documentation</b>: using the JDBC core classes. [<i>S. l.</i>]: Broadcom, 2026. Disponível em: https://docs.spring.io/spring-framework/reference/data-access/jdbc/core.html. Acesso em: 29 nov. 2026.</p></section></body></html>
