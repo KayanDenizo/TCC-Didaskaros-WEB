@@ -32,9 +32,9 @@ Abre o **Prompt de Comando** (cmd) numa pasta qualquer, por exemplo Documentos, 
 ```
 git clone https://github.com/KayanDenizo/TCC-Didaskaros-WEB.git
 git clone https://github.com/KayanDenizo/TCC-Didaskaros-MOBILE.git
-cd TCC-Didaskaros-MOBILE
-git switch ligacao-web
 ```
+
+O app só mostra a grade e salva a disponibilidade depois que a equipe do mobile fizer as mudanças de `docs/integracao-mobile/guia-app.md` no repositório deles. O script avisa se ainda não tiver.
 
 As duas pastas têm que ficar **uma do lado da outra**:
 
@@ -122,7 +122,7 @@ Os professores de exemplo vão do RM **1001** (João Silva) ao **1010** (Ricardo
 | O QR code não abre o app ou fica carregando | Celular e notebook na mesma rede? Permitiu o Node.js no firewall? |
 | App: "Não foi possível conectar ao servidor" no login | Espera a janela "App - Spring" mostrar `Started BackendApplication`. Se nem abriu, falta o Java |
 | App entra mas não mostra nada | Confere se tem grade **publicada** no web |
-| O script fala "o mobile não está na branch ligacao-web" | Na pasta do mobile: `git switch ligacao-web` |
+| O script fala "o app ainda não tem a ligação com o web" | Falta a equipe do mobile aplicar as mudanças do `docs/integracao-mobile/guia-app.md`. Depois, na pasta do mobile: `git pull` |
 | Mudou de rede (ex.: chegou na escola) | Fecha as janelas e roda o `iniciar-demo.cmd` de novo, ele pega o IP novo |
 | "Gerar grade" dá erro de chave | Preenche a `ANTHROPIC_API_KEY` no `backend\.env` e roda de novo |
 | PowerShell diz "execução de scripts foi desabilitada" | Usa os arquivos `.cmd` (dois cliques) ou o Prompt de Comando, não o PowerShell |

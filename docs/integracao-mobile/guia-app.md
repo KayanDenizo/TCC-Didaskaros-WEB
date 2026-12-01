@@ -23,11 +23,13 @@ O app e o web já usam o mesmo banco. Faltava o app **ler a grade publicada** e 
 
 ## 2. No app: aplicar o patch
 
-O arquivo `app-mobile.patch` (nesta pasta) tem as mudanças. Copie pra raiz do repo do mobile e rode:
+O arquivo `app-mobile.patch` (nesta pasta) tem as mudanças prontas e testadas. Ele aplica limpo em cima da `main` do mobile no commit `bd360d8`, que já tem o DTO do Vinicius. Dá pra aplicar ele, ou abrir o arquivo e fazer as mudanças à mão. Pra aplicar, copie pra raiz do repo do mobile e rode:
 
 ```bash
 git apply app-mobile.patch
 ```
+
+Se a `main` tiver mudado nesses arquivos desde então, o `git apply` pode recusar. Aí é fazer à mão, seguindo a lista abaixo.
 
 O que ele muda (5 arquivos):
 

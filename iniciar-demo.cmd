@@ -4,7 +4,7 @@ rem   iniciar-demo.cmd            -> normal (gera grade com a IA de verdade, pre
 rem   iniciar-demo.cmd ia-falsa   -> pra ensaiar sem gastar credito: a grade sai da IA falsa dos testes
 rem   iniciar-demo.cmd conferir   -> so mostra o q ele achou (ip, banco, java, branch), nao sobe nada
 rem precisa: node, java (o do android studio serve), backend\.env apontando pro banco (railway)
-rem e o repo do mobile do lado desse (mesma pasta), na branch ligacao-web. funciona em outro pc tb
+rem e o repo do mobile do lado desse (mesma pasta), ja com a ligacao com o web (docs\integracao-mobile\guia-app.md). funciona em outro pc tb
 setlocal EnableDelayedExpansion
 set "WEB=%~dp0"
 set "MOBILE=%~dp0..\TCC-Didaskaros-MOBILE"
@@ -56,7 +56,7 @@ echo  Mobile ............ %MOBILE% (branch %BRANCH%)
 if defined CHAVE_IA ( echo  Chave da IA ....... preenchida ) else ( echo  Chave da IA ....... VAZIA: gerar grade nao vai funcionar, use "iniciar-demo.cmd ia-falsa" pra ensaiar )
 echo.
 if not defined JAVA_OK echo  AVISO: nao achei o Java, o backend do app nao vai subir. Instala o Android Studio ou o Java 21 em adoptium.net
-if not "%BRANCH%"=="ligacao-web" echo  AVISO: o mobile nao ta na branch ligacao-web, o app pode nao ter a ligacao com o web.
+if not exist "%MOBILE%\src\services\didaskaros.ts" echo  AVISO: o app ainda nao tem a ligacao com o web ^(grade e disponibilidade^). Ver docs\integracao-mobile\guia-app.md
 if /i "%~1"=="conferir" exit /b 0
 
 rem ---- primeira vez no pc: instala as dependencias (demora uns minutos so dessa vez) ----

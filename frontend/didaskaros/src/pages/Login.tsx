@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { ArrowRight, Eye, EyeOff, Mail } from "lucide-react";
 import { api } from "../api/client";
@@ -11,7 +11,7 @@ import {
 import { destinoDepoisDoLogin, validarLogin, type ErrosLogin } from "./login-validacao";
 
 // conta criada pelo npm run db:setup. so aparece rodando em modo dev (npm run dev)
-const CONTA_DEMO = { nome: "Coordenador", email: "coord@etec.sp.gov.br", senha: "demo123" };
+const CONTA_DEMO = { nome: "Maria Costa", email: "maria.costa@etec.sp.gov.br", senha: "didaskaros123" };
 
 // o q a tela de recuperar senha manda qnd volta pro login
 type EstadoLogin = { de?: unknown; email?: unknown; senhaAlterada?: unknown } | null;
@@ -82,67 +82,13 @@ export default function Login() {
     setAviso(null);
   }
 
-
-  interface ContentMainProp {
-    title: string;
-    titleColor: string;
-    subtitle: string;
-    estatisticas: {
-      valor: string;
-      descricao: string;
-    }[];
-  }
-
-  function ContentMain({ title, titleColor, subtitle,estatisticas }: ContentMainProp) {
-    return (
-      <div className="">
-
-        <div className="text-[35px] font-black">
-          <h1 className="my-[-7px] text-white leading-[1.05] tracking-[-1px]">
-            {title}
-          </h1>
-
-          <h1 className="bg-gradient-to-r from-[#53acff]/90 via-[#c16cff]/60 to-[#faf3ff] bg-clip-text text-transparent tracking-tight">
-            {titleColor}
-          </h1>
-        </div>
-
-        <div className="py-5 text-[#96a1bb] text-justify">
-          {subtitle}
-        </div>
-
-        <div className="grid grid-cols-3 gap-4 text-[#96a1bb]">
-
-          {estatisticas.map((item, index) => (
-            <div key={index}>
-              <h2 className="text-white font-bold text-[26px]">
-                {item.valor}
-              </h2>
-
-              <span>{item.descricao}</span>
-            </div>
-          ))}
-
-        </div>
-
-      </div>
-    );
-  }
-
-
-
   return (
     <TelaAcesso>
       <div className={cartaoAcesso}>
-        <h1 className="text-[25px] font-bold tracking-[-0.02em]">Bem-vindo de volta!</h1>
+        <h1 className="text-[25px] font-bold tracking-[-0.02em]">Entrar no Didáskaros</h1>
         <p className="mt-1.5 text-[14px] leading-relaxed text-slate-500">
-          Acesse com suas credenciais institucionais para gerenciar suas grades horárias.
+          Use o e-mail institucional e a senha da sua conta de coordenação.
         </p>
-
-        <div className="font-bold text-[#0b1f4b] flex justify-center border-4 border-[#cad8fb]/50 w-full px-5 py-2 rounded-[30px] my-5 ">
-          🎓Coordenador
-        </div>
-
 
         {aviso && <CaixaAviso aviso={aviso} />}
 
@@ -195,24 +141,20 @@ export default function Login() {
           <button type="submit" disabled={enviando} className={`${botaoAcesso} mt-6`}>
             {enviando ? <><Spinner /> Entrando…</> : <>Entrar <ArrowRight aria-hidden className="h-[18px] w-[18px] transition-transform group-hover:translate-x-0.5" /></>}
           </button>
-          <div className="flex justify-center items-center w-full">
-            <span
-              className="flex h-[2px] w-1/2 bg-gradient-to-r from-[#ffff] via-[#e6e6e6] to-[#f5f5f5]"></span>
-            <div className="demo text-[#727272] font-bold text-[15px] uppercase mx-3 my-5">Demo</div>
-            <span
-              className="flex h-[2px] w-1/2 bg-gradient-to-r from-[#e6e6e6] via-[#f5f5f5] to-[#ffff]"></span>
-          </div>
-
         </form>
 
         {import.meta.env.DEV && (
           <button type="button" onClick={preencherDemo}
-            className=" w-full rounded-xl border border-dashed border-[#C8D3EC] bg-[#F7F9FE] p-4 text-left transition-colors hover:border-[#9FB2DD] hover:bg-white flex justify-between">
-              <h1 className="text-[#1e4da1] font-bold text-[15px] uppercase mx-2">Coordenador</h1>
-            <span className="mt-0.5 block truncate font-mono text-[11.5px] text-slate-500 mx-2">{CONTA_DEMO.email} · {CONTA_DEMO.senha}</span>
+            className="mt-6 block w-full rounded-xl border border-dashed border-[#C8D3EC] bg-[#F7F9FE] px-4 py-3 text-left transition-colors hover:border-[#9FB2DD] hover:bg-white">
+            <span className="block text-[12.5px] font-semibold text-[#1E4DA1]">Usar a conta de demonstração ({CONTA_DEMO.nome})</span>
+            <span className="mt-0.5 block truncate font-mono text-[11.5px] text-slate-500">{CONTA_DEMO.email} · {CONTA_DEMO.senha}</span>
           </button>
         )}
 
+        <p className="mt-6 border-t border-slate-100 pt-5 text-center text-[13.5px] text-slate-600">
+          Primeiro acesso?{" "}
+          <Link to="/cadastro" className="font-semibold text-[#1E4DA1] underline-offset-2 hover:underline">Cadastrar coordenador</Link>
+        </p>
       </div>
 
       <p className="mt-5 max-w-[440px] text-center text-[12.5px] text-slate-500">
