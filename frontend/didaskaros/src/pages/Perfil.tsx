@@ -464,7 +464,7 @@ export function ProfilePage() {
                 <div className="">
                   <button className="text-[#dc2626] font-bold border-2 border-[#dc2626]/30 p-3 rounded-[17px]">Sair de outros dispositivos</button>
                 </div>
-                <div className="">
+                <div className="mx-5">
                   <button className="font-bold border-2 border-[#a3a3a3]/50 p-3 rounded-[17px]">Atualizar senha</button>
                 </div>
               </div>
