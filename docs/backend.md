@@ -257,8 +257,8 @@ Regras de publicação:
 ## 8. Horários do turno
 
 Calculados em `grade/tipos.ts`: aulas de 50 minutos no diurno e 45 minutos à noite, com
-intervalo de 10 minutos após a 3ª aula. Início: manhã 07:30, tarde 13:00, noite 19:00.
-Exemplo (manhã, 5 aulas): 07:30, 08:20, 09:10, 10:10, 11:00.
+intervalo de 20 minutos após a 3ª aula (igual ao app). Início: manhã 07:30, tarde 13:00, noite 19:00.
+Exemplo (manhã, 5 aulas): 07:30, 08:20, 09:10, 10:20, 11:10.
 
 ---
 

@@ -17,17 +17,22 @@ interface Props<T extends { id: number }, F> {
   validar?: (form: F) => string | null;
   largura?: string;
   feminino?: boolean;
+  /** ms pra buscar a lista de novo sozinho (ex: professor muda a disponibilidade no app) */
+  aoVivo?: number;
 }
 
 /** tela de cadastro padrao: tabela na esquerda e form de criar/editar na direita */
 export function CrudPage<T extends { id: number }, F extends object>(p: Props<T, F>) {
-  const { itens, erro, carregando, salvar, excluir } = useRecurso<T>(p.recurso);
+  const { itens, erro, carregando, salvar, excluir } = useRecurso<T>(p.recurso, p.aoVivo ?? 0);
   const [form, setForm] = useState<F>(p.vazio);
   const [editandoId, setEditandoId] = useState<number | null>(null);
   const [erroForm, setErroForm] = useState("");
   const [salvando, setSalvando] = useState(false);
   const [aviso, setAviso] = useState("");
   const [destaque, setDestaque] = useState(0);
+  // como o item tava qnd abriu no form, pra saber se ele mudou fora daqui (no app) enquanto edita
+  const [original, setOriginal] = useState("");
+  const [mudouFora, setMudouFora] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const artigo = p.feminino ? "a" : "o";
 
@@ -56,6 +61,8 @@ export function CrudPage<T extends { id: number }, F extends object>(p: Props<T,
     setForm(p.vazio);
     setEditandoId(null);
     setErroForm("");
+    setOriginal("");
+    setMudouFora(false);
   }
 
   // link tipo /professores?id=5 (vem do painel) ja abre esse item no formulario
@@ -78,7 +85,26 @@ export function CrudPage<T extends { id: number }, F extends object>(p: Props<T,
     setEditandoId(item.id);
     setErroForm("");
     setAviso("");
+    setOriginal(JSON.stringify(p.paraForm(item)));
+    setMudouFora(false);
   }
+
+  // a lista veio de novo e o item aberto mudou: se a pessoa nao mexeu no form, atualiza sozinho. se mexeu, avisa
+  useEffect(() => {
+    if (!editandoId || !original) return;
+    const item = itens.find((i) => i.id === editandoId);
+    if (!item) return;
+    const atual = JSON.stringify(p.paraForm(item));
+    if (atual === original) return;
+    if (JSON.stringify(form) === original) {
+      setForm(p.paraForm(item));
+      setOriginal(atual);
+      setAviso("Atualizado agora com uma mudança feita no app");
+    } else {
+      setMudouFora(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [itens]);
 
   async function executar(acao: () => Promise<void>, mensagem: string) {
     setSalvando(true);
@@ -147,6 +173,15 @@ export function CrudPage<T extends { id: number }, F extends object>(p: Props<T,
           <form ref={formRef} onSubmit={handleSubmit} className="p-5 space-y-4">
             {p.renderForm(form, (patch) => setForm((f) => ({ ...f, ...patch })))}
             {erroForm && <div className="animate-shake"><Alert>{erroForm}</Alert></div>}
+            {mudouFora && editandoId && (
+              <Alert tone="warning" title="Esse cadastro mudou no app enquanto você editava">
+                Se salvar agora, o que mudou lá é substituído.{" "}
+                <button type="button" className="font-semibold underline"
+                  onClick={() => { const item = itens.find((i) => i.id === editandoId); if (item) editar(item); }}>
+                  Carregar o que mudou
+                </button>
+              </Alert>
+            )}
             {aviso && (
               <p role="status" className="flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2.5 text-[12px] font-semibold text-emerald-700 animate-scale-in">
                 <span className="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[11px] animate-pop-in">✓</span>

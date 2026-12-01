@@ -1,6 +1,7 @@
 // cadastros: o q o coordenador faz na tela tem q chegar certo no banco (e o erro da api tem q voltar pra tela)
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { abrir, anotarRequisicao, campo, conferir, contar, respostaDa, soDigitos, um } from "./apoio";
+import { PORTAS } from "./ambiente";
 
 const form = (page: Page) => page.locator("form").first();
 const salvar = (page: Page, texto = "Cadastrar") => form(page).getByRole("button", { name: texto, exact: true }).click();
@@ -180,5 +181,70 @@ test.describe.serial("Cadastros", () => {
     await conferir("TI-026", "CPF (tela com máscara × banco só com números)", (await linha.locator("td").nth(2).textContent())?.trim(), a.cpf, soDigitos);
     await conferir("TI-026", "Turmas do aluno", (await linha.locator("td").nth(3).textContent())?.trim(),
       (await um<{ s: string }>("SELECT GROUP_CONCAT(t.codigo ORDER BY t.codigo SEPARATOR ' · ') s FROM turma_aluno ta JOIN turma t ON t.id = ta.turma_id WHERE ta.aluno_id = ?", [a.id])).s);
+  });
+
+  test("TI-027 · RF002 · RF003 · cadastra professor com RM e senha do app; no banco a senha fica só como hash", async ({ page }) => {
+    await abrir(page, "/professores");
+    await campo(page, "Nome completo").fill("Otávio Mendes");
+    await campo(page, "E-mail institucional").fill("otavio.mendes@etec.sp.gov.br");
+    await campo(page, "RM").fill("3001");
+    await campo(page, "Senha do app").fill("app12345");
+    await form(page).getByRole("button", { name: "Seg, 1ª aula" }).click();
+    await form(page).getByRole("button", { name: "Seg, 2ª aula" }).click();
+    const r = respostaDa(page, "POST", "/professores");
+    await salvar(page);
+    anotarRequisicao("TI-027", "Cadastrar professor com RM e senha do app", await r, 201);
+    await expect(aviso(page)).toContainText("Professor cadastrado");
+
+    const p = await um<{ cod_professor: string; senha_hash: string }>("SELECT cod_professor, senha_hash FROM professor WHERE email = 'otavio.mendes@etec.sp.gov.br'");
+    const linha = page.locator("tbody tr", { hasText: "Otávio Mendes" });
+    await conferir("TI-027", "RM do professor (usado no login do app)", (await linha.textContent())?.match(/RM (\d+)/)?.[1], p.cod_professor);
+    await conferir("TI-027", "Senha do app guardada como hash bcrypt, nunca em texto", "hash bcrypt", /^\$2[aby]\$10\$/.test(p.senha_hash) && !p.senha_hash.includes("app12345") ? "hash bcrypt" : p.senha_hash);
+  });
+
+  // o app do professor manda a disponibilidade pra api (PUT /api/app/...). aqui o teste faz o papel do app
+  const mudarPeloApp = async (request: APIRequestContext, indisponiveis: object[]) => {
+    const { id } = await um<{ id: number }>("SELECT id FROM professor WHERE email = 'otavio.mendes@etec.sp.gov.br'");
+    const r = await request.put(`http://localhost:${PORTAS.api}/api/app/professores/${id}/disponibilidade`, { data: { indisponiveis } });
+    expect(r.status()).toBe(200);
+    return id;
+  };
+
+  test("TI-028 · RF020 · professor muda a disponibilidade pelo app e a tela de professores atualiza sozinha", async ({ page, request }) => {
+    await abrir(page, "/professores");
+    const linha = page.locator("tbody tr", { hasText: "Otávio Mendes" });
+    await expect(linha.locator("td").nth(2)).toHaveText("2 horários");
+    await linha.click();
+
+    const id = await mudarPeloApp(request, [
+      { turno: "MANHA", dia: 0, ordem: 0 }, { turno: "MANHA", dia: 0, ordem: 1 }, { turno: "MANHA", dia: 4, ordem: 5 },
+    ]);
+    // sem recarregar a pagina: a lista busca de novo sozinha (5 s) e o form aberto acompanha
+    await expect(linha.locator("td").nth(2)).toHaveText("3 horários", { timeout: 12_000 });
+    await expect(aviso(page)).toContainText("Atualizado agora com uma mudança feita no app");
+    await expect(form(page).getByRole("button", { name: "Sex, 6ª aula" })).toHaveClass(/bg-red-400/);
+    await conferir("TI-028", "Horários indisponíveis depois da mudança feita no app (sem recarregar a tela)",
+      (await linha.locator("td").nth(2).textContent())?.trim(),
+      `${await contar("SELECT COUNT(*) n FROM indisponibilidade WHERE professor_id = ?", [id])} horários`);
+  });
+
+  test("TI-029 · RF020 · se o coordenador está editando quando o app muda, a tela avisa em vez de apagar o que ele digitou", async ({ page, request }) => {
+    await abrir(page, "/professores");
+    const linha = page.locator("tbody tr", { hasText: "Otávio Mendes" });
+    await linha.click();
+    await campo(page, "Telefone").fill("11911112222");
+
+    const id = await mudarPeloApp(request, [{ turno: "NOITE", dia: 2, ordem: 0 }]);
+    const alerta = form(page).getByText("Esse cadastro mudou no app enquanto você editava");
+    await expect(alerta).toBeVisible({ timeout: 12_000 });
+    // o q ele digitou continua la ate ele decidir
+    await expect(campo(page, "Telefone")).toHaveValue("(11) 91111-2222");
+    await form(page).getByRole("button", { name: "Carregar o que mudou" }).click();
+    await expect(alerta).toBeHidden();
+    const { telefone } = await um<{ telefone: string }>("SELECT telefone FROM professor WHERE id = ?", [id]);
+    await conferir("TI-029", "Telefone depois de carregar o que mudou no app (volta ao do banco)", await campo(page, "Telefone").inputValue(), telefone);
+    const n = await contar("SELECT COUNT(*) n FROM indisponibilidade WHERE professor_id = ?", [id]);
+    await conferir("TI-029", "Horários indisponíveis na lista × banco depois da mudança no app",
+      (await linha.locator("td").nth(2).textContent())?.trim(), `${n} horário${n === 1 ? "" : "s"}`);
   });
 });

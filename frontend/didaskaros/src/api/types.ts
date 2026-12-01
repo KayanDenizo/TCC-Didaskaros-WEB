@@ -35,6 +35,12 @@ export interface Professor {
   nome: string;
   email: string;
   telefone: string;
+  /** RM: o professor usa no login do app */
+  rm: string;
+  /** a api so conta se tem senha do app, nunca manda a senha */
+  temSenha?: boolean;
+  /** so no formulario: senha nova do app (vazio = mantem) */
+  senha?: string;
   pontuacaoCps: number;
   contrato: "INDETERMINADO" | "DETERMINADO";
   disciplinaIds: number[];

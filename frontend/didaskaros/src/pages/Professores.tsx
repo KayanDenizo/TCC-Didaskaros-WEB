@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { CompromissoExterno, Disciplina, Professor, Turno } from "../api/types";
 import { CrudPage } from "../components/CrudPage";
-import { Chips, Field, Input, InputDecimal, Select } from "../components/form";
+import { Chips, Field, Input, InputDecimal, PasswordInput, Select } from "../components/form";
 import { useApi } from "../hooks/useApi";
 import { DIAS, DIAS_CURTOS, TURNOS, TURNO_LABEL } from "../lib/format";
 import { maskPhone } from "../lib/masks";
@@ -114,25 +114,28 @@ export default function Professores() {
       description="Equipe docente: disciplinas, classificação CPS, horários e compromissos em outras unidades."
       recurso="/professores"
       largura="grid-cols-[1fr_420px]"
+      aoVivo={5000}
       vazio={{
-        nome: "", email: "", telefone: "", pontuacaoCps: 0, contrato: "INDETERMINADO",
+        nome: "", email: "", telefone: "", rm: "", senha: "", pontuacaoCps: 0, contrato: "INDETERMINADO",
         disciplinaIds: [], indisponibilidades: [], preferencias: [], compromissosExternos: [],
       }}
-      paraForm={({ id: _, ...p }) => p}
+      paraForm={({ id: _, ...p }) => ({ ...p, rm: p.rm ?? "", senha: "" })}
       validar={(f) =>
         f.nome.trim().length < 3 ? "Informe o nome."
           : !f.email.includes("@") ? "Informe um e-mail válido."
+            : f.rm && !/^\d{1,20}$/.test(f.rm) ? "O RM tem só números."
+            : f.senha && f.senha.length < 6 ? "A senha do app precisa ter pelo menos 6 caracteres."
             : f.pontuacaoCps > 9999.99 ? "A pontuação CPS vai até 9999,99."
             : f.compromissosExternos.some((c) => !c.inicio || !c.fim || c.inicio >= c.fim) ? "Compromisso externo precisa terminar depois de começar."
               : null}
       colunas={[
         {
           titulo: "Professor", render: (p) => (
-            <div><p className="font-semibold text-gray-900">{p.nome}</p><p className="text-[11px] text-gray-400">{p.email}</p></div>
+            <div><p className="font-semibold text-gray-900">{p.nome}</p><p className="text-[11px] text-gray-400">{p.email}{p.rm ? ` · RM ${p.rm}` : ""}</p></div>
           )
         },
         { titulo: "Disciplinas", render: (p) => p.disciplinaIds.map(nomeDisciplina).join(" · ") || "—" },
-        { titulo: "Indisp.", render: (p) => (p.indisponibilidades.length ? `${p.indisponibilidades.length} horários` : "—") },
+        { titulo: "Indisp.", render: (p) => { const n = p.indisponibilidades.length; return n ? `${n} horário${n === 1 ? "" : "s"}` : "—"; } },
         { titulo: "Contrato", render: (p) => (p.contrato === "INDETERMINADO" ? "Indeterm." : "Determ.") },
         { titulo: "Pontos CPS", render: (p) => Number(p.pontuacaoCps).toLocaleString("pt-BR", { maximumFractionDigits: 2 }), className: "text-right tabular-nums" },
       ]}
@@ -141,6 +144,14 @@ export default function Professores() {
           <Field label="Nome completo" required><Input value={f.nome} onChange={(nome) => set({ nome })} placeholder="Ex: João Carlos Silva" /></Field>
           <Field label="E-mail institucional" required><Input type="email" value={f.email} onChange={(email) => set({ email })} placeholder="professor@etec.sp.gov.br" /></Field>
           <Field label="Telefone"><Input value={f.telefone} onChange={(v) => set({ telefone: maskPhone(v) })} placeholder="(11) 99999-0000" /></Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="RM" hint="Usado no login do app">
+              <Input value={f.rm} onChange={(v) => set({ rm: v.replace(/\D/g, "").slice(0, 20) })} placeholder="Ex: 1001" inputMode="numeric" />
+            </Field>
+            <Field label="Senha do app" hint={f.temSenha ? "Já tem senha. Em branco mantém a atual" : "O professor entra no app com ela"}>
+              <PasswordInput value={f.senha ?? ""} onChange={(senha) => set({ senha })} placeholder={f.temSenha ? "••••••" : "Mínimo 6 caracteres"} />
+            </Field>
+          </div>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Contrato" hint="Indeterminado escolhe antes">
               <Select value={f.contrato} onChange={(v) => set({ contrato: v as Form["contrato"] })}

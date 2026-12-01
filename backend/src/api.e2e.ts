@@ -724,6 +724,151 @@ describe("Consulta, validação e publicação da grade (RF010, RF012, RF017)", 
   });
 });
 
+describe("App do professor: login, grade e disponibilidade (RF019, RF020)", () => {
+  // o app chama /api/app sem o token do coordenador (o login dele e no backend do app)
+  const app = (metodo: string, rota: string, corpo?: unknown) => api(metodo, `/app${rota}`, { corpo, token: null });
+  // terca, 08:00: o joao ja tem a grade B publicada com MAT na 1a aula de terca
+  const TERCA_8H = "agora=2026-12-08T08:00";
+  let joao = 0;
+  let prof = 0;
+  const corpo = (extra: object = {}) => ({ nome: "Professora do App", email: "prof.app@etec.sp.gov.br", rm: "2001", senha: "segredo1", ...extra });
+
+  before(async () => {
+    joao = await idDe("professor", "nome", "João Silva");
+  });
+
+  test("CT94 cadastra professor com RM e senha do app: no banco a senha fica só como hash e a API nunca devolve ela", async () => {
+    const r = await api("POST", "/professores", { corpo: corpo() });
+    assert.equal(r.status, 201);
+    prof = r.json.id;
+    assert.equal(r.json.temSenha, true);
+    assert.ok(!("senha" in r.json), "a resposta não pode ter a senha");
+    const [p] = await sql("SELECT cod_professor, senha_hash FROM professor WHERE id = ?", [prof]);
+    assert.equal(p.cod_professor, "2001");
+    assert.match(p.senha_hash, /^\$2[aby]\$10\$/);
+    const lista = (await api("GET", "/professores")).json.find((x: any) => x.id === prof);
+    assert.deepEqual([lista.rm, lista.temSenha], ["2001", true]);
+    assert.ok(!/senha_hash|segredo1/.test(JSON.stringify(lista)));
+  });
+
+  test("CT95 editar com a senha em branco mantém a senha; com senha nova troca o hash", async () => {
+    const [antes] = await sql("SELECT senha_hash FROM professor WHERE id = ?", [prof]);
+    assert.equal((await api("PUT", `/professores/${prof}`, { corpo: corpo({ senha: "" }) })).status, 200);
+    const [igual] = await sql("SELECT senha_hash FROM professor WHERE id = ?", [prof]);
+    assert.equal(igual.senha_hash, antes.senha_hash);
+    assert.equal((await api("PUT", `/professores/${prof}`, { corpo: corpo({ senha: "outra123" }) })).status, 200);
+    const [nova] = await sql("SELECT senha_hash FROM professor WHERE id = ?", [prof]);
+    assert.notEqual(nova.senha_hash, antes.senha_hash);
+  });
+
+  test("CT96 RM com letra ou senha curta é recusado (400); RM repetido na escola dá 409", async () => {
+    const letra = await api("POST", "/professores", { corpo: corpo({ email: "x5@etec.sp.gov.br", rm: "20A1" }) });
+    assert.equal(letra.status, 400);
+    assert.equal(letra.json.erro, "rm: O RM tem só números.");
+    const curta = await api("POST", "/professores", { corpo: corpo({ email: "x6@etec.sp.gov.br", rm: "2002", senha: "123" }) });
+    assert.equal(curta.status, 400);
+    assert.equal(curta.json.erro, "senha: A senha do app precisa ter pelo menos 6 caracteres.");
+    const repetido = await api("POST", "/professores", { corpo: corpo({ email: "x7@etec.sp.gov.br", rm: "1001" }) });
+    assert.equal(repetido.status, 409);
+    assert.equal(repetido.json.erro, "Já existe um professor com esse RM nesta unidade.");
+  });
+
+  test("CT97 tela inicial do app traz as aulas de hoje da grade publicada, a carga e os horários livres", async () => {
+    const r = await app("GET", `/professores/${joao}/inicio?${TERCA_8H}`);
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.json.professor, { id: joao, nome: "João Silva" });
+    assert.equal(r.json.hoje, "Terça");
+    assert.equal(r.json.aulasDoDia.length, 1);
+    const aula = r.json.aulasDoDia[0];
+    assert.deepEqual([aula.materia, aula.inicio, aula.fim, aula.turma, aula.sala, aula.passada], ["Matemática", "7:30", "8:20", "1DS", "Sala 101", false]);
+    assert.match(aula.cor, /^#[0-9a-f]{6}$/);
+    assert.deepEqual([r.json.cargaCumprida, r.json.cargaSemanal], [0, 1]);
+    assert.deepEqual(r.json.quantidadeAulas.map((d: any) => d.total), [0, 1, 0, 0, 0]);
+    // grade da manha com 5 aulas por dia: terca tem uma ocupada
+    assert.deepEqual(r.json.horariosLivres.map((d: any) => d.horarios.length), [5, 4, 5, 5, 5]);
+    assert.ok(!r.json.horariosLivres[1].horarios.includes("7:30"));
+  });
+
+  test("CT98 depois do horário da aula ela aparece como passada e conta na carga cumprida", async () => {
+    const r = await app("GET", `/professores/${joao}/inicio?agora=2026-12-08T09:00`);
+    assert.equal(r.json.aulasDoDia[0].passada, true);
+    assert.equal(r.json.cargaCumprida, 1);
+  });
+
+  test("CT99 aba Grade do app traz a semana do professor dia a dia, só com a grade publicada", async () => {
+    const r = await app("GET", `/professores/${joao}/grade`);
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.json.dias.map((d: any) => d.curto), ["Seg", "Ter", "Qua", "Qui", "Sex"]);
+    assert.deepEqual(r.json.dias.map((d: any) => d.aulas.length), [0, 1, 0, 0, 0]);
+    const [aula] = r.json.dias[1].aulas;
+    assert.deepEqual([aula.turno, aula.ordem, aula.sigla, aula.turma, aula.sala], ["MANHA", 0, "MAT", "1DS", "Sala 101"]);
+  });
+
+  test("CT100 professor sem grade publicada recebe tudo vazio; inexistente dá 404 e id inválido dá 400", async () => {
+    const r = await app("GET", `/professores/${prof}/inicio?${TERCA_8H}`);
+    assert.equal(r.status, 200);
+    assert.deepEqual([r.json.aulasDoDia, r.json.cargaSemanal], [[], 0]);
+    assert.equal((await app("GET", "/professores/999999/grade")).status, 404);
+    assert.equal((await app("GET", "/professores/abc/inicio")).status, 400);
+  });
+
+  test("CT101 disponibilidade no app é o contrário da indisponibilidade guardada no banco", async () => {
+    const lucas = await idDe("professor", "nome", "Lucas Ramos"); // indisponivel na quarta de manha (seed)
+    const r = await app("GET", `/professores/${lucas}/disponibilidade`);
+    assert.equal(r.status, 200);
+    assert.equal(r.json.indisponiveis.length, 5);
+    assert.ok(r.json.indisponiveis.every((s: any) => s.turno === "MANHA" && s.dia === 2));
+    assert.equal(r.json.disponiveis.length, 3 * 5 * 6 - 5);
+    assert.deepEqual(r.json.horarios.MANHA[0], { ordem: 0, inicio: "7:30", fim: "8:20" });
+  });
+
+  test("CT102 professor muda a disponibilidade no app e o web já lê a mudança no cadastro dele", async () => {
+    // so a segunda de manha livre: o resto da semana vira indisponivel
+    const livres = [0, 1, 2, 3, 4, 5].map((ordem) => ({ turno: "MANHA", dia: 0, ordem }));
+    const r = await app("PUT", `/professores/${prof}/disponibilidade`, { disponiveis: livres });
+    assert.equal(r.status, 200);
+    assert.equal(r.json.indisponiveis.length, 3 * 5 * 6 - 6);
+    const [{ n }] = await sql("SELECT COUNT(*) AS n FROM indisponibilidade WHERE professor_id = ?", [prof]);
+    assert.equal(n, 84);
+    const noWeb = (await api("GET", "/professores")).json.find((x: any) => x.id === prof);
+    assert.equal(noWeb.indisponibilidades.length, 84);
+    assert.ok(!noWeb.indisponibilidades.some((s: any) => s.turno === "MANHA" && s.dia === 0));
+  });
+
+  test("CT103 preferência num horário que ficou indisponível pelo app é apagada", async () => {
+    const maria = await idDe("professor", "nome", "Maria Santos"); // prefere terca e quinta de manha (seed)
+    const r = await app("PUT", `/professores/${maria}/disponibilidade`, { indisponiveis: [{ turno: "MANHA", dia: 1, ordem: 0 }] });
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.json.indisponiveis, [{ turno: "MANHA", dia: 1, ordem: 0 }]);
+    assert.equal(r.json.preferencias.length, 9);
+    assert.ok(!r.json.preferencias.some((p: any) => p.dia === 1 && p.ordem === 0));
+  });
+
+  test("CT104 o app pode mandar as próprias marcações da tela Informações (selecoes) e recebe elas de volta", async () => {
+    // segunda de manha, 1a e 2a aula
+    const r = await app("PUT", `/professores/${prof}/disponibilidade`, { selecoes: ["segunda", "manhaS", "Is", "IIs", "Terça"] });
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.json.disponiveis, [{ turno: "MANHA", dia: 0, ordem: 0 }, { turno: "MANHA", dia: 0, ordem: 1 }]);
+    assert.deepEqual([...r.json.selecoes].sort(), ["Is", "IIs", "manhaS", "segunda"].sort());
+    const [{ n }] = await sql("SELECT COUNT(*) AS n FROM indisponibilidade WHERE professor_id = ?", [prof]);
+    assert.equal(n, 3 * 5 * 6 - 2);
+  });
+
+  test("CT105 horário fora da semana, turno desconhecido ou corpo misturado é recusado (400) e nada muda", async () => {
+    const antes = (await app("GET", `/professores/${prof}/disponibilidade`)).json.indisponiveis;
+    for (const corpoRuim of [
+      { disponiveis: [{ turno: "MANHA", dia: 5, ordem: 0 }] },
+      { disponiveis: [{ turno: "MADRUGADA", dia: 0, ordem: 0 }] },
+      { disponiveis: [], indisponiveis: [] },
+      {},
+    ]) {
+      assert.equal((await app("PUT", `/professores/${prof}/disponibilidade`, corpoRuim)).status, 400, JSON.stringify(corpoRuim));
+    }
+    assert.deepEqual((await app("GET", `/professores/${prof}/disponibilidade`)).json.indisponiveis, antes);
+    assert.equal((await app("PUT", "/professores/999999/disponibilidade", { disponiveis: [] })).status, 404);
+  });
+});
+
 describe("Isolamento entre escolas (RNF005, RNF007)", () => {
   test("CT67 coordenador de outra escola começa com tudo vazio", async () => {
     const opts = { token: tokenOutraEscola };

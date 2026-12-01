@@ -10,23 +10,23 @@ describe("Horários dos turnos (grade/tipos.ts)", () => {
     assert.equal(hhmm(23 * 60 + 59), "23:59");
   });
 
-  test("RF010 · aula da manhã dura 50 minutos e tem intervalo de 10 minutos depois da 3ª aula", () => {
+  test("RF010 · aula da manhã dura 50 minutos e tem intervalo de 20 minutos depois da 3ª aula", () => {
     assert.deepEqual(intervaloAula("MANHA", 0), { inicio: 7 * 60 + 30, fim: 8 * 60 + 20 });
     assert.deepEqual(intervaloAula("MANHA", 2), { inicio: 9 * 60 + 10, fim: 10 * 60 });
-    // 4ª aula começa às 10:10, e não às 10:00, por causa do intervalo
-    assert.deepEqual(intervaloAula("MANHA", 3), { inicio: 10 * 60 + 10, fim: 11 * 60 });
+    // 4ª aula começa às 10:20, e não às 10:00, por causa do intervalo
+    assert.deepEqual(intervaloAula("MANHA", 3), { inicio: 10 * 60 + 20, fim: 11 * 60 + 10 });
   });
 
   test("RF010 · turno da tarde começa às 13:00", () => {
-    assert.deepEqual(horarios("TARDE", 4), ["13:00", "13:50", "14:40", "15:40"]);
+    assert.deepEqual(horarios("TARDE", 4), ["13:00", "13:50", "14:40", "15:50"]);
   });
 
   test("RF010 · horários da manhã seguem o padrão da ETEC", () => {
-    assert.deepEqual(horarios("MANHA", 6), ["07:30", "08:20", "09:10", "10:10", "11:00", "11:50"]);
+    assert.deepEqual(horarios("MANHA", 6), ["07:30", "08:20", "09:10", "10:20", "11:10", "12:00"]);
   });
 
   test("RF010 · hora-aula da noite tem 45 minutos", () => {
-    assert.deepEqual(horarios("NOITE", 4), ["19:00", "19:45", "20:30", "21:25"]);
+    assert.deepEqual(horarios("NOITE", 4), ["19:00", "19:45", "20:30", "21:35"]);
     const { inicio, fim } = intervaloAula("NOITE", 0);
     assert.equal(fim - inicio, 45);
   });

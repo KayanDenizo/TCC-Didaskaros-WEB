@@ -133,3 +133,21 @@ describe("Pontuação CPS do professor (routes/cadastros.ts)", () => {
     recusa(professorSchema.safeParse({ ...prof, pontuacaoCps: -1 }));
   });
 });
+
+describe("Login do professor no app (routes/cadastros.ts)", () => {
+  const prof = { nome: "João Silva", email: "joao.silva@etec.sp.gov.br" };
+
+  test("RF002 · RM só com números e senha do app de pelo menos 6 caracteres", () => {
+    const p = professorSchema.parse({ ...prof, rm: " 1001 ", senha: "didaskaros" });
+    assert.deepEqual([p.rm, p.senha], ["1001", "didaskaros"]);
+    recusa(professorSchema.safeParse({ ...prof, rm: "10A1" }));
+    recusa(professorSchema.safeParse({ ...prof, rm: "1".repeat(21) }));
+    recusa(professorSchema.safeParse({ ...prof, senha: "12345" }));
+  });
+
+  test("RF002 · RM e senha podem ficar em branco (senha em branco na edição mantém a atual)", () => {
+    const p = professorSchema.parse(prof);
+    assert.deepEqual([p.rm, p.senha], ["", ""]);
+    ok(professorSchema.safeParse({ ...prof, rm: "", senha: "" }));
+  });
+});

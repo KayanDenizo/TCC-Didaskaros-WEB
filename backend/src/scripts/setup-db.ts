@@ -70,10 +70,12 @@ const professores: [string, string, number, string[], ("INDETERMINADO" | "DETERM
   ["Beatriz Nunes", "beatriz.nunes", 90, ["BD", "APS", "DS"]],
   ["Ricardo Alves", "ricardo.alves", 60, ["MAT", "PW"], "DETERMINADO"],
 ];
+// o RM (cod_professor) e a senha sao o q o professor usa pra entrar no app. o teclado do app so tem numero
+const senhaApp = await bcrypt.hash("didaskaros123", 10);
 for (const [i, [nome, email, pontos, habs, contrato = "INDETERMINADO"]] of professores.entries()) {
   const id = await inserir(
-    "INSERT INTO professor (escola_id, cod_professor, nome, email, telefone, pontuacao_cps, contrato) VALUES (?, ?, ?, ?, '', ?, ?)",
-    [unidade, `P${String(i + 1).padStart(3, "0")}`, nome, `${email}@etec.sp.gov.br`, pontos, contrato],
+    "INSERT INTO professor (escola_id, cod_professor, nome, email, telefone, senha_hash, pontuacao_cps, contrato) VALUES (?, ?, ?, ?, '', ?, ?, ?)",
+    [unidade, String(1001 + i), nome, `${email}@etec.sp.gov.br`, senhaApp, pontos, contrato],
   );
   prof[nome] = id;
   for (const h of habs) await inserir("INSERT INTO habilitacao (professor_id, disciplina_id) VALUES (?, ?)", [id, disc[h]]);
@@ -130,3 +132,4 @@ for (const [rm, cpf, nome, codigo] of [
 await conn.end();
 console.log(`Banco "${env.db.database}" criado e populado.`);
 console.log("Login de exemplo: maria.costa@etec.sp.gov.br / didaskaros123");
+console.log("App do professor: código da escola 263, RM 1001 a 1010, e-mail do professor e a mesma senha (ex: joao.silva@etec.sp.gov.br, RM 1001)");

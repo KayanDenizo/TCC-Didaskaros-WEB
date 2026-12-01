@@ -85,7 +85,8 @@ export const REGRAS_CPS = {
 const INICIO: Record<Turno, number> = { MANHA: 7 * 60 + 30, TARDE: 13 * 60, NOITE: 19 * 60 };
 /** hora-aula: 50 min de dia, 45 min a noite */
 const DURACAO: Record<Turno, number> = { MANHA: 50, TARDE: 50, NOITE: 45 };
-const INTERVALO = { depoisDaAula: 3, minutos: 10 };
+// intervalo de 20 min depois da 3a aula (10:00 as 10:20 de manha), igual ao app
+const INTERVALO = { depoisDaAula: 3, minutos: 20 };
 
 /** inicio e fim de uma aula do turno (em minutos desde 00:00) */
 export function intervaloAula(turno: Turno, ordem: number) {

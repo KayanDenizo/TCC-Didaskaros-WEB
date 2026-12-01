@@ -35,7 +35,8 @@ CREATE TABLE professor (
   contrato        ENUM('INDETERMINADO','DETERMINADO') NOT NULL DEFAULT 'INDETERMINADO',
   UNIQUE KEY uq_professor_email (escola_id, email),
   UNIQUE KEY uq_professor_cod (escola_id, cod_professor),
-  UNIQUE KEY uq_professor_cpf (cpf),
+  -- o mesmo professor pode estar cadastrado em mais de uma escola
+  UNIQUE KEY uq_professor_cpf (escola_id, cpf),
   FOREIGN KEY (escola_id) REFERENCES escola(id)
 );
 

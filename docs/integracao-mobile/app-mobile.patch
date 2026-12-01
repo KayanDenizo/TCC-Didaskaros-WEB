@@ -1,0 +1,369 @@
+diff --git a/src/app/(tabs)/grade.tsx b/src/app/(tabs)/grade.tsx
+index 6fdba56..12a8ded 100644
+--- a/src/app/(tabs)/grade.tsx
++++ b/src/app/(tabs)/grade.tsx
+@@ -1,6 +1,96 @@
+-import { Text } from "react-native";
+-export default function Grade(){
+-    return(
+-        <Text>Grade</Text>
+-    )
+-}
+\ No newline at end of file
++import { useFocusEffect } from "expo-router";
++import { useCallback, useState } from "react";
++import { ActivityIndicator, ScrollView, StatusBar, StyleSheet, Text, View } from "react-native";
++import { useSafeAreaInsets } from "react-native-safe-area-context";
++
++import Cabecalho from "@/components/Cabecalho";
++import { cores, escala } from "@/constants/tema";
++import { buscarGrade, type GradeDaSemana } from "@/services/didaskaros";
++
++const TURNO = { MANHA: "Manhã", TARDE: "Tarde", NOITE: "Noite" } as const;
++
++/** Grade da semana do professor, a mesma que a coordenação publicou no sistema web. */
++export default function Grade() {
++  const insets = useSafeAreaInsets();
++  const [grade, setGrade] = useState<GradeDaSemana | null>(null);
++  const [erro, setErro] = useState(false);
++
++  // busca de novo sempre que a aba aparece: se a coordenação publicar outra grade, ela já chega aqui
++  useFocusEffect(
++    useCallback(() => {
++      buscarGrade()
++        .then((g) => {
++          setGrade(g);
++          setErro(false);
++        })
++        .catch(() => setErro(true));
++    }, []),
++  );
++
++  return (
++    <View style={estilos.tela}>
++      <StatusBar barStyle="light-content" />
++      <ScrollView
++        style={estilos.rolagem}
++        showsVerticalScrollIndicator={false}
++        contentContainerStyle={{ paddingBottom: escala(24), paddingLeft: insets.left, paddingRight: insets.right }}
++      >
++        <Cabecalho />
++
++        <View style={estilos.conteudo}>
++          <Text style={estilos.titulo}>Minha grade</Text>
++
++          {erro && <Text style={estilos.aviso}>Não foi possível carregar a grade.</Text>}
++          {!grade && !erro && <ActivityIndicator color={cores.azul} style={{ marginTop: escala(20) }} />}
++
++          {grade?.dias.map((dia) => (
++            <View key={dia.dia} style={estilos.cartao}>
++              <Text style={estilos.dia}>{dia.nome}</Text>
++              {dia.aulas.length === 0 && <Text style={estilos.vazio}>Sem aulas</Text>}
++              {dia.aulas.map((aula) => (
++                <View key={`${aula.turno}-${aula.ordem}`} style={estilos.aula}>
++                  <View style={[estilos.barra, { backgroundColor: aula.cor }]} />
++                  <View style={estilos.horario}>
++                    <Text style={estilos.hora}>{aula.inicio}</Text>
++                    <Text style={estilos.detalhe}>{aula.fim}</Text>
++                  </View>
++                  <View style={{ flex: 1 }}>
++                    <Text style={estilos.materia} numberOfLines={1}>{aula.materia}</Text>
++                    <Text style={estilos.detalhe} numberOfLines={1}>
++                      {aula.turma} · {aula.sala} · {TURNO[aula.turno]}
++                    </Text>
++                  </View>
++                </View>
++              ))}
++            </View>
++          ))}
++        </View>
++      </ScrollView>
++    </View>
++  );
++}
++
++const estilos = StyleSheet.create({
++  tela: { flex: 1, backgroundColor: cores.fundo },
++  rolagem: { flex: 1 },
++  conteudo: { width: "100%", maxWidth: escala(430), alignSelf: "center", paddingHorizontal: escala(17) },
++  titulo: { marginTop: escala(28), marginBottom: escala(10), fontSize: escala(16), fontWeight: "600", color: cores.texto },
++  aviso: { fontSize: escala(9), color: cores.vermelho, marginBottom: escala(8) },
++  cartao: {
++    backgroundColor: cores.cartao,
++    borderColor: cores.cartaoBorda,
++    borderWidth: 1,
++    borderRadius: escala(8),
++    padding: escala(10),
++    marginBottom: escala(10),
++    gap: escala(8),
++  },
++  dia: { fontSize: escala(11), fontWeight: "600", color: cores.azul },
++  vazio: { fontSize: escala(8), color: cores.apagado },
++  aula: { flexDirection: "row", alignItems: "center", gap: escala(8) },
++  barra: { width: escala(4), alignSelf: "stretch", borderRadius: escala(1) },
++  horario: { width: escala(34) },
++  hora: { fontSize: escala(9), color: cores.texto },
++  materia: { fontSize: escala(9.5), color: cores.texto },
++  detalhe: { fontSize: escala(7), color: cores.apagado },
++});
+diff --git a/src/app/(tabs)/home.tsx b/src/app/(tabs)/home.tsx
+index fcaf56c..12ccdd2 100644
+--- a/src/app/(tabs)/home.tsx
++++ b/src/app/(tabs)/home.tsx
+@@ -1,4 +1,5 @@
+-import { useRouter } from "expo-router";
++import { useFocusEffect, useRouter } from "expo-router";
++import { useCallback, useState } from "react";
+ import { Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from "react-native";
+ import { useSafeAreaInsets } from "react-native-safe-area-context";
+ import IconePrancheta from "@/assets/svg/prancheta.svg";
+@@ -6,6 +7,7 @@ import IconeRelogio from "@/assets/svg/relogio.svg";
+ 
+ import Cabecalho from "@/components/Cabecalho";
+ import { cores, escala } from "@/constants/tema";
++import { buscarInicio, type Inicio } from "@/services/didaskaros";
+ 
+ /* ---------- Tipos ---------- */
+ 
+@@ -19,52 +21,6 @@ interface Aula {
+   passada?: boolean;
+ }
+ 
+-interface HorarioLivre {
+-  dia: string;
+-  horarios: string[];
+-}
+-
+-interface QuantidadeDia {
+-  dia: string;
+-  total: number;
+-}
+-
+-/* ---------- Dados fixos da tela ---------- */
+-
+-const NOME_USUARIO = "Márcio Donizetti";
+-const CARGA_CUMPRIDA = 27;
+-const CARGA_SEMANAL = 36;
+-
+-const AULAS_ESQUERDA: Aula[] = [
+-  { id: "1", materia: "Física", inicio: "7:30", fim: "8:20", professor: "Prof. Márcio Donizetti", cor: cores.vermelho, passada: true },
+-  { id: "2", materia: "Química", inicio: "8:20", fim: "9:10", professor: "Prof. Wilson Guarreta", cor: cores.vermelho },
+-  { id: "3", materia: "APS", inicio: "9:10", fim: "10:00", professor: "Prof. Paulo R. Neves", cor: cores.ciano },
+-  { id: "4", materia: "APS", inicio: "10:20", fim: "11:10", professor: "Prof. Paulo R. Neves", cor: cores.ciano },
+-];
+-
+-const AULAS_DIREITA: Aula[] = [
+-  { id: "5", materia: "Biologia", inicio: "11:10", fim: "12:00", professor: "Prof. Maria Cícera", cor: cores.vermelho },
+-  { id: "6", materia: "Biologia", inicio: "12:00", fim: "12:50", professor: "Prof. Maria Cícera", cor: cores.vermelho },
+-  { id: "7", materia: "PW III", inicio: "13:50", fim: "14:40", professor: "Prof. Fábio Claret", cor: cores.ciano },
+-  { id: "8", materia: "PW III", inicio: "14:40", fim: "15:30", professor: "Prof. Fábio Claret", cor: cores.ciano },
+-];
+-
+-const HORARIOS_LIVRES: HorarioLivre[] = [
+-  { dia: "Seg", horarios: ["15:30", "12:50"] },
+-  { dia: "Ter", horarios: ["10:20", "12:50", "15:30"] },
+-  { dia: "Qua", horarios: ["12:50", "14:40"] },
+-  { dia: "Qui", horarios: ["08:20", "09:10"] },
+-  { dia: "Sex", horarios: ["11:10", "12:00"] },
+-];
+-
+-const QUANTIDADE_AULAS: QuantidadeDia[] = [
+-  { dia: "Seg", total: 9 },
+-  { dia: "Ter", total: 7 },
+-  { dia: "Qua", total: 5 },
+-  { dia: "Qui", total: 4 },
+-  { dia: "Sex", total: 2 },
+-];
+-
+ /* ---------- Subcomponentes ---------- */
+ 
+ function CartaoAula({ aula }: { aula: Aula }) {
+@@ -92,7 +48,25 @@ function CartaoAula({ aula }: { aula: Aula }) {
+ export default function TelaInicial() {
+   const router = useRouter();
+   const insets = useSafeAreaInsets();
+-  const progresso = (CARGA_CUMPRIDA / CARGA_SEMANAL) * 100;
++  const [dados, setDados] = useState<Inicio | null>(null);
++
++  // busca de novo toda vez q a aba aparece, assim a grade publicada no web ja chega aqui
++  useFocusEffect(
++    useCallback(() => {
++      buscarInicio().then(setDados).catch(() => {});
++    }, []),
++  );
++
++  const NOME_USUARIO = dados?.professor.nome ?? "";
++  const CARGA_CUMPRIDA = dados?.cargaCumprida ?? 0;
++  const CARGA_SEMANAL = dados?.cargaSemanal ?? 0;
++  const aulas = dados?.aulasDoDia ?? [];
++  const metade = Math.ceil(aulas.length / 2);
++  const AULAS_ESQUERDA = aulas.slice(0, metade);
++  const AULAS_DIREITA = aulas.slice(metade);
++  const HORARIOS_LIVRES = dados?.horariosLivres ?? [];
++  const QUANTIDADE_AULAS = dados?.quantidadeAulas ?? [];
++  const progresso = CARGA_SEMANAL ? (CARGA_CUMPRIDA / CARGA_SEMANAL) * 100 : 0;
+ 
+   return (
+     <View style={estilos.tela}>
+@@ -119,6 +93,7 @@ export default function TelaInicial() {
+             </View>
+             <View style={[estilos.cartao, estilos.aulasCartao]}>
+               <View style={estilos.aulasColuna}>
++                {dados && aulas.length === 0 && <Text style={estilos.aulaDetalhe}>Sem aulas hoje</Text>}
+                 {AULAS_ESQUERDA.map((aula) => (
+                   <CartaoAula key={aula.id} aula={aula} />
+                 ))}
+@@ -166,7 +141,7 @@ export default function TelaInicial() {
+               </View>
+               <Text style={estilos.cargaHoraria} numberOfLines={1}>
+                 <Text style={estilos.cargaCumprida}>{CARGA_CUMPRIDA}</Text>
+-                <Text style={estilos.cargaTotal}> / {CARGA_SEMANAL}h semanais</Text>
++                <Text style={estilos.cargaTotal}> / {CARGA_SEMANAL} aulas na semana</Text>
+               </Text>
+               <View style={estilos.progressoFundo}>
+                 <View style={[estilos.progressoPreenchido, { width: `${progresso}%` }]} />
+diff --git a/src/app/(tabs)/info.tsx b/src/app/(tabs)/info.tsx
+index c0376f7..f0c9e77 100644
+--- a/src/app/(tabs)/info.tsx
++++ b/src/app/(tabs)/info.tsx
+@@ -3,11 +3,13 @@ import Cabecalho from "@/components/Cabecalho";
+ import { Checkbox } from "@/components/Checkbox";
+ import { RadioButton } from "@/components/RadioButton";
+ import { Ionicons } from "@expo/vector-icons";
+-import { useState } from "react";
++import { useEffect, useState } from "react";
+ import { Image, ScrollView, StyleSheet, Text, View, DimensionValue, Alert, Modal, TouchableOpacity, } from "react-native";
+ import { Picker } from "@/components/Picker";
+ import * as DocumentPicker from "expo-document-picker";
+ import { DocumentSelector } from "@/components/DocumentSelector";
++import { sessao } from "@/services/auth";
++import { buscarDisponibilidade, salvarDisponibilidade } from "@/services/didaskaros";
+ 
+ 
+ export default function Info() {
+@@ -36,8 +38,13 @@ export default function Info() {
+     const [arquivo, setArquivo] =
+         useState<DocumentPicker.DocumentPickerAsset | null>(null)
+ 
++    // carrega a disponibilidade q ta no banco (a coordenacao ve a mesma coisa no web)
++    useEffect(() => {
++        buscarDisponibilidade().then((d) => setSelecoes(d.selecoes)).catch(() => {})
++    }, [])
++
+     //Variaveis
+-    let profName = "Marcio";
++    let profName = sessao.professor?.nome ?? "";
+     let pontosTotal = 230;
+     let pontosCps = 40;
+     //mantem os pontos em um limite
+@@ -293,7 +300,7 @@ export default function Info() {
+                                             <View style={styles.column}>
+                                                 <RadioButton label="10:00 - 10:00" size={8.5} selected={selecoes.includes("XIIIt")} onPress={() => alterarSelecao("XIIIt")} />
+                                                 <RadioButton label="10:00 - 10:00" size={8.5} selected={selecoes.includes("XIVt")} onPress={() => alterarSelecao("XIVt")} />
+-                                                <RadioButton label="10:00 - 10:00" size={8.5} selected={selecoes.includes("XVt")} onPress={() => alterarSelecao("XVIt")} />
++                                                <RadioButton label="10:00 - 10:00" size={8.5} selected={selecoes.includes("XVt")} onPress={() => alterarSelecao("XVt")} />
+                                             </View>
+ 
+                                             <View style={styles.column}>
+@@ -587,6 +594,9 @@ export default function Info() {
+                                 }
+                             } else {
+                                 // Mandar Alterações para Banco
++                                salvarDisponibilidade(selecoes)
++                                    .then(() => Alert.alert("Pronto", "Disponibilidade salva. A coordenação já vê no sistema."))
++                                    .catch(() => Alert.alert("Erro", "Não foi possível salvar a disponibilidade."))
+                                 setAberto(!aberto)
+                             }
+ 
+diff --git a/src/services/auth.ts b/src/services/auth.ts
+index 6305400..9c84ef2 100644
+--- a/src/services/auth.ts
++++ b/src/services/auth.ts
+@@ -11,6 +11,9 @@ export type Professor = {
+   nome: string;
+ };
+ 
++// professor q entrou no app. as outras telas usam o id dele pra buscar a grade e a disponibilidade
++export const sessao: { professor: Professor | null } = { professor: null };
++
+ type DadosLogin = {
+   codEscola: string;
+   rm: string;
+@@ -36,6 +39,7 @@ export async function login(dados: DadosLogin): Promise<Professor | null> {
+   }
+ 
+   const professor = await resposta.json();
++  sessao.professor = professor;
+ 
+   console.log("Professor autenticado:", professor);
+ 
+diff --git a/src/services/didaskaros.ts b/src/services/didaskaros.ts
+new file mode 100644
+index 0000000..32a37ee
+--- /dev/null
++++ b/src/services/didaskaros.ts
+@@ -0,0 +1,64 @@
++// chamadas pra api do web (Express), q le e grava no mesmo banco do backend do app.
++// o login continua no spring: ele devolve o id do professor e aqui a gente usa esse id
++import { sessao } from "./auth";
++
++const API_WEB = process.env.EXPO_PUBLIC_API_URL_WEB;
++
++export type AulaDoDia = {
++  id: string;
++  materia: string;
++  inicio: string;
++  fim: string;
++  /** linha de baixo do cartao: "turma · sala" */
++  professor: string;
++  turma: string;
++  sala: string;
++  cor: string;
++  passada: boolean;
++};
++
++export type Inicio = {
++  professor: { id: number; nome: string };
++  hoje: string | null;
++  aulasDoDia: AulaDoDia[];
++  cargaCumprida: number;
++  cargaSemanal: number;
++  horariosLivres: { dia: string; horarios: string[] }[];
++  quantidadeAulas: { dia: string; total: number }[];
++};
++
++export type AulaDaGrade = {
++  turno: "MANHA" | "TARDE" | "NOITE";
++  ordem: number;
++  inicio: string;
++  fim: string;
++  materia: string;
++  sigla: string;
++  turma: string;
++  sala: string;
++  cor: string;
++};
++
++export type GradeDaSemana = {
++  professor: { id: number; nome: string };
++  dias: { dia: number; nome: string; curto: string; aulas: AulaDaGrade[] }[];
++};
++
++/** `selecoes` vem no mesmo formato do useState da tela Informações ("segunda", "manhaS", "Is"...) */
++export type Disponibilidade = { selecoes: string[] };
++
++async function chamar<T>(caminho: string, init?: RequestInit): Promise<T> {
++  if (!sessao.professor) throw new Error("Nenhum professor logado");
++  const resposta = await fetch(`${API_WEB}/api/app/professores/${sessao.professor.id}${caminho}`, {
++    ...init,
++    headers: { "Content-Type": "application/json" },
++  });
++  if (!resposta.ok) throw new Error(`Erro do servidor (${resposta.status})`);
++  return resposta.json();
++}
++
++export const buscarInicio = () => chamar<Inicio>("/inicio");
++export const buscarGrade = () => chamar<GradeDaSemana>("/grade");
++export const buscarDisponibilidade = () => chamar<Disponibilidade>("/disponibilidade");
++export const salvarDisponibilidade = (selecoes: string[]) =>
++  chamar<Disponibilidade>("/disponibilidade", { method: "PUT", body: JSON.stringify({ selecoes }) });

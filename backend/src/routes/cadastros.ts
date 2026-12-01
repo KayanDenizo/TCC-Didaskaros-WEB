@@ -1,4 +1,5 @@
 import { Router } from "express";
+import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { exec, select, transaction, type Conn } from "../db.js";
 import { HttpError, idParam, parse } from "../http.js";
@@ -82,6 +83,9 @@ const hora = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Hora inválida (use 
 
 export const professorSchema = z.object({
   nome: z.string().trim().min(3).max(100),
+  // RM e senha sao o login do professor no app. senha vazia na edicao = mantem a atual
+  rm: z.union([z.string().trim().regex(/^\d{1,20}$/, "O RM tem só números."), z.literal("")]).optional().default(""),
+  senha: z.union([z.string().min(6, "A senha do app precisa ter pelo menos 6 caracteres.").max(72), z.literal("")]).optional().default(""),
   email: z.string().email().max(100),
   telefone: z.string().max(15).optional().default(""),
   pontuacaoCps: z.number().min(0).max(9999.99).default(0),
@@ -150,7 +154,9 @@ export const professoresRouter = Router();
 professoresRouter.get("/", async (req, res) => {
   const unidade = req.sessao.unidadeId;
   const profs = await select<{ id: number }>(
-    `SELECT id, nome, email, telefone, pontuacao_cps AS pontuacaoCps, contrato FROM professor WHERE escola_id = ? ORDER BY nome`, [unidade],
+    `SELECT id, nome, email, telefone, pontuacao_cps AS pontuacaoCps, contrato, COALESCE(cod_professor, '') AS rm,
+            (senha_hash IS NOT NULL) AS temSenha
+     FROM professor WHERE escola_id = ? ORDER BY nome`, [unidade],
   );
   const habs = await select<{ professorId: number; disciplinaId: number }>(
     `SELECT h.professor_id AS professorId, h.disciplina_id AS disciplinaId
@@ -171,6 +177,7 @@ professoresRouter.get("/", async (req, res) => {
   );
   res.json(profs.map((p) => ({
     ...p,
+    temSenha: Boolean((p as { temSenha?: unknown }).temSenha),
     disciplinaIds: habs.filter((h) => h.professorId === p.id).map((h) => h.disciplinaId),
     indisponibilidades: indisp.filter((i) => i.professorId === p.id).map(({ turno, dia, ordem }) => ({ turno, dia, ordem })),
     preferencias: prefs.filter((f) => f.professorId === p.id).map(({ professorId: _, ...f }) => f),
@@ -178,31 +185,46 @@ professoresRouter.get("/", async (req, res) => {
   })));
 });
 
+// RM repetido na escola vira 409 com o motivo (o resto cai no 409 generico)
+function professorRepetido(err: unknown): never {
+  const e = err as { code?: string; sqlMessage?: string };
+  if (e?.code === "ER_DUP_ENTRY" && String(e.sqlMessage).includes("uq_professor_cod")) {
+    throw new HttpError(409, "Já existe um professor com esse RM nesta unidade.");
+  }
+  throw err;
+}
+
+const semSenha = ({ senha: _, ...d }: z.infer<typeof professorSchema>) => d;
+
 professoresRouter.post("/", async (req, res) => {
   const d = parse(professorSchema, req.body);
+  const hash = d.senha ? await bcrypt.hash(d.senha, 10) : null;
   const id = await transaction(async (conn) => {
     const { insertId } = await exec(
-      "INSERT INTO professor (escola_id, nome, email, telefone, pontuacao_cps, contrato) VALUES (?, ?, ?, ?, ?, ?)",
-      [req.sessao.unidadeId, d.nome, d.email.toLowerCase(), d.telefone, d.pontuacaoCps, d.contrato], conn,
-    );
+      "INSERT INTO professor (escola_id, cod_professor, nome, email, telefone, senha_hash, pontuacao_cps, contrato) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+      [req.sessao.unidadeId, d.rm || null, d.nome, d.email.toLowerCase(), d.telefone, hash, d.pontuacaoCps, d.contrato], conn,
+    ).catch(professorRepetido);
     await salvarVinculosProfessor(insertId, d, req.sessao.unidadeId, conn);
     return insertId;
   });
-  res.status(201).json({ id, ...d });
+  res.status(201).json({ id, ...semSenha(d), temSenha: !!hash });
 });
 
 professoresRouter.put("/:id", async (req, res) => {
   const { id } = parse(idParam, req.params);
   const d = parse(professorSchema, req.body);
+  const hash = d.senha ? await bcrypt.hash(d.senha, 10) : null;
   await transaction(async (conn) => {
     const { affectedRows } = await exec(
-      "UPDATE professor SET nome = ?, email = ?, telefone = ?, pontuacao_cps = ?, contrato = ? WHERE id = ? AND escola_id = ?",
-      [d.nome, d.email.toLowerCase(), d.telefone, d.pontuacaoCps, d.contrato, id, req.sessao.unidadeId], conn,
-    );
+      `UPDATE professor SET cod_professor = ?, nome = ?, email = ?, telefone = ?, pontuacao_cps = ?, contrato = ?,
+         senha_hash = COALESCE(?, senha_hash)
+       WHERE id = ? AND escola_id = ?`,
+      [d.rm || null, d.nome, d.email.toLowerCase(), d.telefone, d.pontuacaoCps, d.contrato, hash, id, req.sessao.unidadeId], conn,
+    ).catch(professorRepetido);
     if (!affectedRows) throw new HttpError(404, "Professor não encontrado.");
     await salvarVinculosProfessor(id, d, req.sessao.unidadeId, conn);
   });
-  res.json({ id, ...d });
+  res.json({ id, ...semSenha(d) });
 });
 
 professoresRouter.delete("/:id", async (req, res) => {
