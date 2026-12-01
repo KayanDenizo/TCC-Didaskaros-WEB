@@ -116,7 +116,7 @@ function PainelApresentacao() {
           </span>
         </p>
 
-        <p className="mt-5 max-w-[420px] text-[15px] leading-relaxed text-white/60 my-[50px]">
+        <p className="mt-5 max-w-[420px] text-[15px] leading-relaxed text-white/60 my-[50px] text-justify">
           Montagem automática de horários para <strong>ETECs e FATECs</strong>: disponibilidade de docentes, carga horária
           e
           salas resolvidas em uma única passagem.
