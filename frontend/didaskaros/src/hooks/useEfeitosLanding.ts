@@ -1,14 +1,13 @@
 import { useEffect } from "react";
 
-// efeitos da landing. o visual ta todo no index.css com variavel css, aqui so mede rolagem e mouse:
-// --rolagem e --hero na .landing (0 a 1), --p nos [data-rolagem], --f nos [data-fixo],
-// --hx/--hy no hero (mouse, pro fundo mexer), --cx/--cy e rotate no .cartao e --lx/--ly nos [data-luz]
+// efeitos da landing. o visual ta no index.css com variavel css, aqui so mede a rolagem:
+// --rolagem e --hero na .landing (0 a 1), --p nos [data-rolagem] e --f nos [data-fixo].
+// os efeitos q seguiam o mouse (luz nos cards, fundo mexendo) sairam
 export function useEfeitosLanding() {
   useEffect(() => {
     const raiz = document.querySelector<HTMLElement>(".landing");
     if (!raiz) return;
     const reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const mouse = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
     const limpar: (() => void)[] = [];
     function ouvir<E extends Event>(
@@ -74,50 +73,6 @@ export function useEfeitosLanding() {
     ouvir(window, "resize", agendar);
     medirRolagem();
     limpar.push(() => cancelAnimationFrame(quadro));
-
-    if (!reduzido && mouse) {
-      for (const el of document.querySelectorAll<HTMLElement>(".cartao")) {
-        ouvir<PointerEvent>(el, "pointermove", (e) => {
-          const r = el.getBoundingClientRect();
-          const x = e.clientX - r.left;
-          const y = e.clientY - r.top;
-          el.style.setProperty("--cx", `${x}px`);
-          el.style.setProperty("--cy", `${y}px`);
-          // gira num eixo perpendicular ao mouse, ai o canto apontado afunda
-          const dx = x / r.width - 0.5;
-          const dy = y / r.height - 0.5;
-          // bloco grande gira menos, o mesmo angulo num bloco largo fica exagerado
-          const angulo = Math.hypot(dx, dy) * 12 * Math.min(1, 320 / r.width);
-          if (angulo > 0.05) el.style.rotate = `${(-dy).toFixed(3)} ${dx.toFixed(3)} 0 ${angulo.toFixed(2)}deg`;
-        });
-        ouvir(el, "pointerleave", () => {
-          el.style.rotate = "";
-        });
-      }
-
-      for (const el of document.querySelectorAll<HTMLElement>("[data-luz]")) {
-        ouvir<PointerEvent>(el, "pointermove", (e) => {
-          const r = el.getBoundingClientRect();
-          el.style.setProperty("--lx", `${e.clientX - r.left}px`);
-          el.style.setProperty("--ly", `${e.clientY - r.top}px`);
-          el.classList.add("com-luz");
-        });
-        ouvir(el, "pointerleave", () => el.classList.remove("com-luz"));
-      }
-
-      const hero = document.getElementById("top");
-      if (hero) {
-        ouvir<PointerEvent>(hero, "pointermove", (e) => {
-          const r = hero.getBoundingClientRect();
-          hero.style.setProperty("--hx", (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3));
-          hero.style.setProperty("--hy", (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3));
-        });
-        ouvir(hero, "pointerleave", () => {
-          hero.style.setProperty("--hx", "0");
-          hero.style.setProperty("--hy", "0");
-        });
-      }
-    }
 
     return () => limpar.forEach((f) => f());
   }, []);

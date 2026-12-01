@@ -2,7 +2,7 @@ import express from "express";
 import cors from "cors";
 import { authRouter, requireAuth } from "./auth.js";
 import { errorHandler } from "./http.js";
-import { disciplinasRouter, professoresRouter, salasRouter, turmasRouter } from "./routes/cadastros.js";
+import { alunosRouter, disciplinasRouter, professoresRouter, salasRouter, turmasRouter } from "./routes/cadastros.js";
 import { gradesRouter } from "./routes/grades.js";
 import { painelRouter } from "./routes/painel.js";
 import { recuperarSenhaRouter } from "./recuperar-senha.js";
@@ -23,6 +23,7 @@ app.use("/api/disciplinas", requireAuth, disciplinasRouter);
 app.use("/api/salas", requireAuth, salasRouter);
 app.use("/api/professores", requireAuth, professoresRouter);
 app.use("/api/turmas", requireAuth, turmasRouter);
+app.use("/api/alunos", requireAuth, alunosRouter);
 app.use("/api/grades", requireAuth, gradesRouter);
 
 app.use(errorHandler);

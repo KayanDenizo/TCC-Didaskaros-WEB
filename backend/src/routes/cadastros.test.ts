@@ -1,6 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { disciplinaSchema, preferenciasValidas, professorSchema, salaSchema, turmaSchema } from "./cadastros.js";
+import { alunoSchema, disciplinaSchema, preferenciasValidas, professorSchema, salaSchema, turmaSchema } from "./cadastros.js";
 
 const ok = (r: { success: boolean }) => assert.equal(r.success, true);
 const recusa = (r: { success: boolean }) => assert.equal(r.success, false);
@@ -95,5 +95,41 @@ describe("Cadastro de turmas e carga horária (routes/cadastros.ts)", () => {
 
   test("RF005 · quantidade de alunos precisa ser positiva", () => {
     recusa(turmaSchema.safeParse({ ...turma, qtdAlunos: 0 }));
+  });
+});
+
+describe("Cadastro de alunos (routes/cadastros.ts)", () => {
+  const aluno = { rm: "24001", cpf: "111.444.777-35", nome: "Gabriel Souza", email: "gabriel.souza@etec.sp.gov.br", turmaIds: [1, 2] };
+
+  test("RF001 · aluno com RM, CPF, nome, e-mail e turmas é aceito, e o CPF fica só com números", () => {
+    assert.equal(alunoSchema.parse(aluno).cpf, "11144477735");
+    ok(alunoSchema.safeParse({ ...aluno, turmaIds: undefined }));
+  });
+
+  test("RF001 · RM tem só números e no máximo 5", () => {
+    recusa(alunoSchema.safeParse({ ...aluno, rm: "24A01" }));
+    recusa(alunoSchema.safeParse({ ...aluno, rm: "240011" }));
+    ok(alunoSchema.safeParse({ ...aluno, rm: "7" }));
+  });
+
+  test("RF001 · CPF com dígito verificador errado é recusado", () => {
+    recusa(alunoSchema.safeParse({ ...aluno, cpf: "111.444.777-36" }));
+    recusa(alunoSchema.safeParse({ ...aluno, cpf: "111.111.111-11" }));
+  });
+
+  test("RF001 · nome e e-mail respeitam o tamanho das colunas do banco (100)", () => {
+    recusa(alunoSchema.safeParse({ ...aluno, nome: "A".repeat(101) }));
+    recusa(alunoSchema.safeParse({ ...aluno, email: `${"a".repeat(95)}@etec.sp.gov.br` }));
+  });
+});
+
+describe("Pontuação CPS do professor (routes/cadastros.ts)", () => {
+  const prof = { nome: "João Silva", email: "joao.silva@etec.sp.gov.br" };
+
+  test("RF003 · pontuação com casas decimais é aceita e vai até 9999,99 (DECIMAL(6,2) no banco)", () => {
+    assert.equal(professorSchema.parse({ ...prof, pontuacaoCps: 92.5 }).pontuacaoCps, 92.5);
+    ok(professorSchema.safeParse({ ...prof, pontuacaoCps: 9999.99 }));
+    recusa(professorSchema.safeParse({ ...prof, pontuacaoCps: 10000 }));
+    recusa(professorSchema.safeParse({ ...prof, pontuacaoCps: -1 }));
   });
 });

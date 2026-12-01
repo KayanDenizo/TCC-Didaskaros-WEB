@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   GraduationCap,
@@ -24,7 +24,6 @@ import {
   CalendarSync,
   ShieldCheck,
   UserCheck,
-  Building2,
   ChevronLeft,
   ChevronRight,
   Github,
@@ -87,7 +86,7 @@ function Header() {
         className={`mx-auto flex max-w-7xl items-center justify-between gap-6 rounded-2xl px-4 sm:px-6 transition-all duration-300 ${scrolled ? "glass-card mx-3 py-2.5 sm:mx-auto" : "py-2"
           }`}
       >
-        <a href="#top" className="logo-landing flex items-center py-1" aria-label="Didáskaros — início">
+        <a href="#top" className="logo-landing flex items-center py-1" aria-label="Didáskaros, início">
           <Logo cor="#0F172A" className="w-36 sm:w-40" />
         </a>
         <nav className="hidden items-center gap-1 text-sm font-medium text-muted-foreground lg:flex">
@@ -98,15 +97,15 @@ function Header() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <a
-            href="#cta"
-            className="hidden rounded-xl px-3 py-2 text-sm font-semibold text-ink transition-colors hover:bg-brand/5 hover:text-brand sm:inline-flex"
+          <Link
+            to="/cadastro"
+            className="hidden rounded-xl px-3 py-2 text-sm font-semibold text-ink transition-colors hover:bg-ink/5 sm:inline-flex"
           >
-            Demonstração
-          </a>
+            Cadastrar
+          </Link>
           <Link
             to="/login"
-            className="group inline-flex items-center gap-1.5 rounded-xl bg-ink px-4 py-2 text-sm font-semibold text-white shadow-float shine-on-hover transition-all hover:-translate-y-0.5 hover:bg-brand"
+            className="group inline-flex items-center gap-1.5 rounded-xl bg-ink px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand"
           >
             Entrar
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -114,6 +113,15 @@ function Header() {
         </div>
       </div>
     </header>
+  );
+}
+
+// check padrao da landing toda: circulo cinza com o tique escuro (no fundo escuro inverte)
+function IconeCheck({ escuro = false }: { escuro?: boolean }) {
+  return (
+    <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full ${escuro ? "bg-white/10 text-white" : "bg-ink/5 text-ink"}`}>
+      <Check className="h-3 w-3" strokeWidth={3} />
+    </span>
   );
 }
 
@@ -128,7 +136,7 @@ function JanelaApp({ src, alt, url, eager }: { src: string; alt: string; url: st
           <span className="h-2.5 w-2.5 rounded-full bg-[#28C840]" />
         </div>
         <div className="mx-auto flex min-w-0 max-w-xs flex-1 items-center justify-center gap-1.5 rounded-md bg-white px-3 py-1 text-[11px] font-medium text-muted-foreground ring-1 ring-border">
-          <Shield className="h-3 w-3 shrink-0 text-success" />
+          <Shield className="h-3 w-3 shrink-0 text-muted-foreground" />
           <span className="truncate">{url}</span>
         </div>
         <div className="w-[42px]" />
@@ -148,7 +156,7 @@ function Celular({ src, alt }: { src: string; alt: string }) {
       <span className="absolute -left-[3px] top-[22%] h-10 w-[3px] rounded-l-sm bg-[#1f2330]" />
       <span className="absolute -left-[3px] top-[32%] h-16 w-[3px] rounded-l-sm bg-[#1f2330]" />
       <span className="absolute -right-[3px] top-[28%] h-20 w-[3px] rounded-r-sm bg-[#1f2330]" />
-      <div className="rounded-[2.75rem] bg-gradient-to-b from-[#2a2f3d] to-[#141720] p-[10px] shadow-float ring-1 ring-ink/20">
+      <div className="rounded-[2.75rem] bg-[#1f2330] p-[10px] shadow-float ring-1 ring-ink/20">
         <div className="relative overflow-hidden rounded-[2.1rem] bg-white">
           {/* camera */}
           <span className="absolute left-1/2 top-[7px] z-10 h-3 w-3 -translate-x-1/2 rounded-full bg-[#0b0d12] ring-2 ring-[#1f2330]" />
@@ -242,82 +250,43 @@ function Etiqueta({ className, children }: { className: string; children: React.
   );
 }
 
-/* titulo q entra palavra por palavra, cada uma girando de baixo pra cima */
-function Palavras({ texto, inicio = 0, className = "" }: { texto: string; inicio?: number; className?: string }) {
-  const palavras = texto.split(" ");
-  return (
-    <>
-      {palavras.map((p, i) => (
-        // o espaco fica fora do inline-block pq dentro dele o espaco no fim da caixa some
-        <Fragment key={i}>
-          <span className="palavra">
-            <span className={className} style={{ animationDelay: `${180 + (inicio + i) * 75}ms` }}>
-              {p}
-            </span>
-          </span>
-          {i < palavras.length - 1 && " "}
-        </Fragment>
-      ))}
-    </>
-  );
-}
-
 // hero
 function Hero() {
   return (
-    <section
-      id="top"
-      className="grao relative isolate overflow-hidden pt-36 pb-24 sm:pt-40 lg:pt-44"
-    >
-      {/* fundo */}
-      <div className="absolute inset-0 -z-10 bg-hero-glow" />
-      <div className="absolute inset-0 -z-10 grid-bg [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />
-      <div className="absolute -top-32 left-1/2 -z-10 h-[600px] w-[1000px] -translate-x-1/2 rounded-full bg-brand/15 blur-3xl" />
-      <div className="paralaxe pointer-events-none absolute inset-0 -z-10 [--prof:-14px]">
-        <div className="absolute inset-0 grid-bg opacity-60 [mask-image:radial-gradient(ellipse_at_70%_40%,black,transparent_55%)]" />
-      </div>
-      <div className="paralaxe pointer-events-none absolute left-[8%] top-[30%] -z-10 h-72 w-72 rounded-full bg-brand-accent/30 blur-3xl animate-blob [--prof:40px]" />
-      <div className="paralaxe pointer-events-none absolute right-[5%] top-[10%] -z-10 h-80 w-80 rounded-full bg-brand-2/25 blur-3xl animate-blob [--prof:-55px]" style={{ animationDelay: "-5s" }} />
-
-      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-6 lg:grid-cols-[1.05fr_1fr]">
+    <section id="top" className="relative overflow-hidden pt-36 pb-24 sm:pt-40 lg:pt-44">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-6 lg:grid-cols-[1fr_1.05fr]">
         <div className="animate-fade-up">
-          <div className="inline-flex items-center gap-2 rounded-full border border-brand/15 bg-white px-3 py-1.5 text-xs font-semibold text-brand shadow-sm">
-            <Sparkles className="h-3.5 w-3.5" />
-            Exclusivo para o Centro Paula Souza
-          </div>
-          <h1 className="titulo-hero mt-6 text-balance font-display text-[2.6rem] font-extrabold leading-[1.05] tracking-tight text-ink sm:text-6xl">
-            <Palavras texto="O futuro da gestão de" />{" "}
-            <Palavras texto="horários acadêmicos" inicio={5} className="text-gradient-brand" />
+          <p className="text-sm font-semibold text-brand">Feito para as ETECs e FATECs do Centro Paula Souza</p>
+          <h1 className="mt-4 text-balance font-display text-[2.6rem] font-extrabold leading-[1.05] tracking-tight text-ink sm:text-6xl">
+            Grade horária sem conflito, montada em minutos
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
-            Automatize a geração de horários, elimine conflitos docentes, centralize
-            notificações e transforme a gestão acadêmica.
+            Cadastre professores, turmas e salas. O Didáskaros monta a grade do turno seguindo as regras do CPS,
+            e a coordenação revisa, ajusta e publica.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <a
-              href="#cta"
-              className="group inline-flex items-center gap-2 rounded-xl bg-gradient-brand px-5 py-3 text-sm font-semibold text-white shadow-brand shine-on-hover transition-all hover:-translate-y-0.5"
+            <Link
+              to="/cadastro"
+              className="group inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-ink"
             >
-              Ver Demonstração
+              Cadastrar
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-            </a>
+            </Link>
             <a
               href="#funcionalidades"
-              className="inline-flex items-center gap-2 rounded-xl border border-border bg-white px-5 py-3 text-sm font-semibold text-ink shadow-sm transition-colors hover:bg-muted"
+              className="inline-flex items-center gap-2 rounded-xl border border-border bg-white px-5 py-3 text-sm font-semibold text-ink transition-colors hover:bg-muted"
             >
-              Conhecer Plataforma
+              Conhecer a plataforma
             </a>
           </div>
           <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted-foreground">
             {[
               "Compatível com ETECs e FATECs",
               "Regras institucionais CPS",
-              "Gestão inteligente de horários",
+              "Conflitos conferidos antes de publicar",
             ].map((t) => (
               <li key={t} className="inline-flex items-center gap-2">
-                <span className="grid h-5 w-5 place-items-center rounded-full bg-success/15 text-success">
-                  <Check className="h-3 w-3" strokeWidth={3} />
-                </span>
+                <IconeCheck />
                 {t}
               </li>
             ))}
@@ -325,35 +294,11 @@ function Hero() {
         </div>
 
         {/* print do sistema */}
-        <div className="relative">
-          <div className="pointer-events-none absolute -inset-10 -z-10 rounded-[2rem] bg-gradient-brand opacity-20 blur-3xl" />
-          <div className="hero-rolagem">
-            <div className="hero-pouso">
-              <div className="animate-float">
-                <Inclinavel>
-                  <JanelaApp src={shotGrades} alt="Grade horária gerada no Didáskaros" url="didaskaros.app/grades" eager />
-                  <div className="tilt-brilho pointer-events-none absolute inset-0 rounded-2xl" />
-                  {/* etiquetas q ficam na frente da janela qnd inclina */}
-                  <div className="tilt-camada pointer-events-none absolute -left-6 bottom-[30%] hidden sm:block">
-                    <div className="flex items-center gap-2 rounded-xl border border-white bg-white/95 px-3.5 py-2.5 text-xs font-semibold text-ink shadow-float ring-1 ring-ink/5 animate-float-slow">
-                      <span className="h-2 w-2 rounded-full bg-success animate-pulse-ring" />
-                      0 conflitos detectados
-                    </div>
-                  </div>
-                  <div className="tilt-camada pointer-events-none absolute -right-6 top-[22%] hidden md:block">
-                    <div className="flex items-center gap-2 rounded-xl border border-white bg-white/95 px-3.5 py-2.5 text-xs font-semibold text-ink shadow-float ring-1 ring-ink/5 animate-float">
-                      <Sparkles className="h-3.5 w-3.5 text-brand" />
-                      Gerada pela Didáskaros IA
-                    </div>
-                  </div>
-                </Inclinavel>
-              </div>
-            </div>
-          </div>
+        <div className="animate-fade-up">
+          <JanelaApp src={shotGrades} alt="Grade horária publicada no Didáskaros" url="didaskaros.app/grades" eager />
         </div>
       </div>
 
-      {/* logos */}
       <div className="mx-auto mt-20 max-w-5xl px-6">
         <p className="text-center text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
           Construído para a realidade do Centro Paula Souza
@@ -385,16 +330,9 @@ function SectionEyebrow({
 }) {
   return (
     <div className={`reveal reveal-titulo ${esquerda ? "max-w-xl text-left" : "mx-auto max-w-3xl text-center"}`}>
-      <span
-        className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${light
-          ? "border-white/15 bg-white/5 text-brand-accent"
-          : "border-brand/20 bg-brand/5 text-brand"
-          }`}
-      >
-        {eyebrow}
-      </span>
+      <p className={`text-sm font-semibold ${light ? "text-white/60" : "text-brand"}`}>{eyebrow}</p>
       <h2
-        className={`mt-4 text-balance font-display text-3xl font-extrabold tracking-tight sm:text-4xl ${light ? "text-white" : "text-ink"
+        className={`mt-3 text-balance font-display text-3xl font-extrabold tracking-tight sm:text-4xl ${light ? "text-white" : "text-ink"
           }`}
       >
         {title}
@@ -485,23 +423,18 @@ function Solution() {
           title="Como o Didaskaros resolve isso"
           description="Um fluxo orquestrado de ponta a ponta, do levantamento de disponibilidade à publicação do horário oficial."
         />
-        <ol data-rolagem className="palco-3d mt-16 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <ol className="mt-16 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
           {steps.map((s, i) => (
-            <li
-              key={s.title}
-              className="reveal cartao passo rounded-2xl border border-border bg-white p-6 shadow-sm"
-              style={{ transitionDelay: `${i * 80}ms`, "--i": i } as React.CSSProperties}
-            >
+            <li key={s.title} className="relative rounded-2xl border border-border bg-white p-6">
               <div className="flex items-center gap-3">
-                <span className="cartao-icone passo-numero grid h-9 w-9 place-items-center rounded-xl bg-gradient-brand text-sm font-bold text-white shadow-brand">
+                <span className="grid h-9 w-9 place-items-center rounded-xl bg-ink/5 text-sm font-bold text-ink">
                   {i + 1}
                 </span>
                 <h3 className="font-display text-base font-bold text-ink">{s.title}</h3>
               </div>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
-              <span className="passo-trilho" aria-hidden />
               {i < steps.length - 1 && (
-                <ChevronRight className="passo-seta absolute -right-3 top-1/2 hidden h-5 w-5 -translate-y-1/2 text-brand/40 lg:block" />
+                <ChevronRight className="absolute -right-3 top-1/2 hidden h-5 w-5 -translate-y-1/2 text-ink/20 lg:block" />
               )}
             </li>
           ))}
@@ -611,9 +544,8 @@ function DemoNotificacoes() {
           className="demo-aviso flex items-center gap-3 rounded-xl border border-border bg-white px-3 py-2.5 shadow-sm"
           style={{ "--ordem": i } as React.CSSProperties}
         >
-          <span className="relative grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand">
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-ink/5 text-ink">
             <Bell className="h-4 w-4" />
-            {i === 0 && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-brand ring-2 ring-white animate-pulse-ring" />}
           </span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-xs font-semibold text-ink">{a.titulo}</span>
@@ -640,7 +572,7 @@ function DemoPainel() {
         {barras.map((h, i) => (
           <span
             key={i}
-            className="demo-barra flex-1 rounded-t-md bg-gradient-to-t from-brand to-brand-accent"
+            className="demo-barra flex-1 rounded-t-md bg-brand"
             style={{ height: `${h}%`, "--ordem": i } as React.CSSProperties}
           />
         ))}
@@ -685,7 +617,7 @@ function Features() {
       className="reveal cartao group flex flex-col rounded-2xl border border-border bg-white p-6"
       style={{ transitionDelay: `${(i % 4) * 60}ms` }}
     >
-      <div className="cartao-icone grid h-10 w-10 place-items-center rounded-lg bg-brand/10 text-brand group-hover:bg-gradient-brand group-hover:text-white">
+      <div className="grid h-10 w-10 place-items-center rounded-lg bg-ink/5 text-ink">
         <Icon className="h-5 w-5" />
       </div>
       <h3 className="mt-5 font-display text-base font-bold text-ink">{title}</h3>
@@ -703,7 +635,7 @@ function Features() {
       style={{ transitionDelay: `${i * 60}ms` }}
     >
       <div className="flex items-center gap-3">
-        <div className="cartao-icone grid h-10 w-10 place-items-center rounded-lg bg-gradient-brand text-white shadow-brand">
+        <div className="grid h-10 w-10 place-items-center rounded-lg bg-ink/5 text-ink">
           <Icon className="h-5 w-5" />
         </div>
         <h3 className="font-display text-lg font-bold text-ink">{title}</h3>
@@ -721,7 +653,7 @@ function Features() {
           title="Tudo o que a gestão acadêmica precisa"
           description="Um produto coeso, projetado para coordenadores, professores e secretarias do Centro Paula Souza."
         />
-        <div className="palco-3d mt-14 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-14 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
           {blocoDestaque(destaques[0], 0)}
           {blocoDestaque(destaques[1], 1)}
           {simples.map(blocoSimples)}
@@ -765,10 +697,7 @@ function CPSDifferential() {
     "Configuração de regras institucionais",
   ];
   return (
-    <section id="cps" data-luz className="grao relative overflow-hidden py-28 bg-dark-section">
-      <div className="luz-cursor" aria-hidden />
-      <div className="absolute inset-0 grid-bg-dark [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]" />
-      <div className="absolute left-1/2 top-1/3 -z-0 h-[500px] w-[800px] -translate-x-1/2 rounded-full bg-brand/30 blur-3xl" />
+    <section id="cps" className="relative overflow-hidden py-28 bg-dark-section">
       <div className="relative mx-auto max-w-7xl px-6">
         <SectionEyebrow
           eyebrow="Diferencial CPS"
@@ -776,18 +705,16 @@ function CPSDifferential() {
           description="Cada regra, prioridade e restrição institucional já vem modelada no produto."
           light
         />
-        <div className="palco-3d mt-14 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-14 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((t, i) => (
             <div
               key={t}
-              className="reveal cartao cartao-escuro glass-dark group rounded-2xl p-5"
+              className="reveal rounded-2xl border border-white/10 bg-white/[0.04] p-5"
               style={{ transitionDelay: `${i * 60}ms` }}
             >
               <div className="flex items-start gap-3">
-                <span className="cartao-icone grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-gradient-brand text-white shadow-brand">
-                  <Check className="h-4 w-4" strokeWidth={3} />
-                </span>
-                <p className="pt-1.5 text-sm font-medium text-white/90">{t}</p>
+                <IconeCheck escuro />
+                <p className="text-sm font-medium text-white/90">{t}</p>
               </div>
             </div>
           ))}
@@ -855,12 +782,9 @@ function Explosao() {
   return (
     <section ref={ref} data-fixo className={`explosao relative h-[300vh] bg-background ${aberto ? "aberta" : ""}`}>
       <div className="sticky top-0 flex h-svh flex-col items-center justify-center overflow-hidden px-6">
-        <div className="absolute inset-0 -z-10 grid-bg [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]" />
         <div className="explosao-titulo mx-auto max-w-3xl text-center">
-          <span className="inline-flex items-center rounded-full border border-brand/20 bg-brand/5 px-3 py-1 text-xs font-semibold text-brand">
-            Por dentro da plataforma
-          </span>
-          <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+          <p className="text-sm font-semibold text-brand">Por dentro da plataforma</p>
+          <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
             Três telas, um só fluxo
           </h2>
           <p className="mt-3 text-base text-muted-foreground">Role para desmontar a plataforma camada por camada.</p>
@@ -901,7 +825,7 @@ function Explosao() {
         <div className="explosao-controles mt-10 flex flex-col items-center gap-4 sm:mt-14" aria-hidden={!aberto}>
           <p key={ativa} className="explosao-nome text-center text-sm font-semibold text-ink sm:text-base">
             <span className="text-brand">{CAMADAS_EXPLOSAO[ativa].etapa}</span>
-            <span className="mx-2 text-muted-foreground">—</span>
+            <span className="mx-2 text-muted-foreground">·</span>
             {CAMADAS_EXPLOSAO[ativa].nome}
           </p>
           <div className="flex items-center gap-3">
@@ -923,7 +847,7 @@ function Explosao() {
                   tabIndex={aberto ? 0 : -1}
                   aria-label={`Ir para: ${c.nome}`}
                   aria-current={i === ativa}
-                  className={`h-2 rounded-full transition-all duration-500 ${i === ativa ? "w-7 bg-gradient-brand" : "w-2 bg-ink/20 hover:bg-ink/40"
+                  className={`h-2 rounded-full transition-all duration-500 ${i === ativa ? "w-7 bg-ink" : "w-2 bg-ink/20 hover:bg-ink/40"
                     }`}
                 />
               ))}
@@ -941,7 +865,7 @@ function Explosao() {
         </div>
 
         <div className="explosao-trilho absolute bottom-6 left-1/2 h-1 w-40 -translate-x-1/2 overflow-hidden rounded-full bg-ink/10" aria-hidden>
-          <div className="h-full origin-left rounded-full bg-gradient-brand" />
+          <div className="h-full origin-left rounded-full bg-ink" />
         </div>
       </div>
     </section>
@@ -958,17 +882,12 @@ function Mockups() {
       img: shotPainel,
       url: "didaskaros.app/painel",
       reverse: false,
+      itens: ["Totais de professores, turmas e salas", "Aulas de hoje das grades publicadas", "Carga semanal de cada professor"],
       etiquetas: (
-        <>
-          <Etiqueta className="-right-5 top-[16%] [--z:70px]">
-            <span className="h-2 w-2 rounded-full bg-success animate-pulse-ring" />
-            Dados atualizados agora
-          </Etiqueta>
-          <Etiqueta className="-left-6 bottom-[14%] [--z:45px]">
-            <LayoutDashboard className="h-3.5 w-3.5 text-brand" />
-            Visão por unidade
-          </Etiqueta>
-        </>
+        <Etiqueta className="-left-6 bottom-[14%] [--z:45px]">
+          <LayoutDashboard className="h-3.5 w-3.5 text-ink" />
+          Visão por unidade
+        </Etiqueta>
       ),
     },
     {
@@ -978,11 +897,10 @@ function Mockups() {
       img: shotProfessores,
       url: "didaskaros.app/professores",
       reverse: true,
+      itens: ["Quadro de horários por turno", "Compromissos em outras unidades", "Pontuação CPS e tipo de contrato"],
       etiquetas: (
         <Etiqueta className="-left-6 top-[24%] [--z:65px]">
-          <span className="grid h-4 w-4 place-items-center rounded-full bg-success/15 text-success">
-            <Check className="h-2.5 w-2.5" strokeWidth={3} />
-          </span>
+          <IconeCheck />
           Disponibilidade registrada
         </Etiqueta>
       ),
@@ -990,13 +908,14 @@ function Mockups() {
     {
       eyebrow: "Motor Inteligente",
       title: "Gerador de Horários",
-      desc: "Algoritmo de otimização monta grades completas respeitando regras institucionais — em segundos, não semanas.",
+      desc: "A IA monta a grade do turno inteiro respeitando as regras institucionais, e um validador confere cada conflito.",
       img: shotGerarGrade,
       url: "didaskaros.app/gerar-grade",
       reverse: false,
+      itens: ["Preferências da coordenação", "Validador de conflitos antes de publicar", "Ajuste da grade conversando com a IA"],
       etiquetas: (
         <Etiqueta className="-right-6 bottom-[22%] [--z:70px]">
-          <ShieldCheck className="h-3.5 w-3.5 text-success" />
+          <ShieldCheck className="h-3.5 w-3.5 text-ink" />
           Regras CPS validadas
         </Etiqueta>
       ),
@@ -1009,9 +928,10 @@ function Mockups() {
       url: "",
       reverse: true,
       portrait: true,
+      itens: ["Grade publicada no celular", "Avisos da coordenação", "Para professores e alunos"],
       etiquetas: (
         <Etiqueta className="-left-16 top-[15%] [--z:80px]">
-          <span className="grid h-7 w-7 place-items-center rounded-lg bg-gradient-brand text-white">
+          <span className="grid h-7 w-7 place-items-center rounded-lg bg-ink/5 text-ink">
             <Bell className="h-3.5 w-3.5" />
           </span>
           <span className="flex flex-col leading-tight">
@@ -1028,7 +948,7 @@ function Mockups() {
         <SectionEyebrow
           eyebrow="Produto"
           title="Uma plataforma, todas as visões"
-          description="Cada perfil enxerga exatamente o que precisa, com a fluidez de um SaaS moderno."
+          description="Cada perfil vê o que precisa: a coordenação na web, professores e alunos no celular."
         />
         <div className="mt-20 space-y-28">
           {rows.map((r) => (
@@ -1038,77 +958,35 @@ function Mockups() {
                 }`}
             >
               <div className="reveal">
-                <span className="inline-flex rounded-full border border-brand/20 bg-brand/5 px-3 py-1 text-xs font-semibold text-brand">
-                  {r.eyebrow}
-                </span>
-                <h3 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+                <p className="text-sm font-semibold text-brand">{r.eyebrow}</p>
+                <h3 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
                   {r.title}
                 </h3>
                 <p className="mt-4 text-base leading-relaxed text-muted-foreground">{r.desc}</p>
                 <ul className="mt-6 space-y-2 text-sm text-ink">
-                  {["Interface premium e responsiva", "Acessível e auditável", "Pronta para escala institucional"].map((t) => (
+                  {r.itens.map((t) => (
                     <li key={t} className="flex items-center gap-2">
-                      <Check className="h-4 w-4 text-success" strokeWidth={3} /> {t}
+                      <IconeCheck /> {t}
                     </li>
                   ))}
                 </ul>
               </div>
               <div className="reveal relative">
-                <div className="pointer-events-none absolute -inset-6 -z-10 rounded-3xl bg-gradient-brand opacity-15 blur-2xl" />
                 {/* gira em 3D junto com a rolagem, o lado diz pra onde aponta */}
                 <div data-rolagem className="rola-3d" style={{ "--lado": r.reverse ? 1 : -1 } as React.CSSProperties}>
                   {r.portrait ? (
                     <Inclinavel max={10} className="mx-auto max-w-[290px]">
                       <Celular src={r.img} alt={r.title} />
-                      <div className="tilt-brilho pointer-events-none absolute inset-0 rounded-[2.75rem]" />
                       {r.etiquetas}
                     </Inclinavel>
                   ) : (
                     <Inclinavel max={7}>
                       <JanelaApp src={r.img} alt={r.title} url={r.url} />
-                      <div className="tilt-brilho pointer-events-none absolute inset-0 rounded-2xl" />
                       {r.etiquetas}
                     </Inclinavel>
                   )}
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// beneficios (contadores)
-function Benefits() {
-  const stats = [
-    { value: 92, suffix: "%", label: "Menos conflitos acadêmicos" },
-    { value: 80, suffix: "%", label: "Mais eficiência administrativa" },
-    { value: 100, suffix: "%", label: "Comunicação centralizada" },
-    { value: 4.9, decimals: 1, label: "Experiência docente (avaliação)" },
-    { value: 60, suffix: "x", label: "Mais rápido que processo manual" },
-    { value: 0, label: "Conflitos não detectados" },
-  ];
-  return (
-    <section className="relative py-28">
-      <div className="mx-auto max-w-7xl px-6">
-        <SectionEyebrow
-          eyebrow="Benefícios"
-          title="Resultados que a coordenação sente"
-          description="Indicadores observados em cenários simulados e validados com a operação de unidades do CPS."
-        />
-        <div className="palco-3d mt-14 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-          {stats.map((s, i) => (
-            <div
-              key={s.label}
-              className="reveal cartao rounded-2xl border border-border bg-white p-5 text-center shadow-sm"
-              style={{ transitionDelay: `${i * 70}ms` }}
-            >
-              <div className="cartao-icone font-display text-3xl font-extrabold tabular-nums text-gradient-brand sm:text-4xl">
-                <AnimatedNumber to={s.value} suffix={s.suffix ?? ""} decimals={s.decimals ?? 0} />
-              </div>
-              <p className="mt-2 text-xs font-medium text-muted-foreground">{s.label}</p>
             </div>
           ))}
         </div>
@@ -1131,14 +1009,14 @@ function Audiences() {
           eyebrow="Público-alvo"
           title="Uma experiência para cada perfil"
         />
-        <div className="palco-3d mx-auto mt-14 grid max-w-5xl grid-cols-1 gap-5 sm:grid-cols-3">
+        <div className="mx-auto mt-14 grid max-w-5xl grid-cols-1 gap-5 sm:grid-cols-3">
           {items.map(({ icon: Icon, role, desc }, i) => (
             <div
               key={role}
               className="reveal cartao group rounded-2xl border border-border bg-white p-6 text-center"
               style={{ transitionDelay: `${i * 70}ms` }}
             >
-              <div className="cartao-icone mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-gradient-brand text-white shadow-brand">
+              <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-ink/5 text-ink">
                 <Icon className="h-7 w-7" />
               </div>
               <h3 className="mt-5 font-display text-lg font-bold text-ink">{role}</h3>
@@ -1156,7 +1034,7 @@ function FAQ() {
   const faqs = [
     {
       q: "O Didaskaros é compatível com as regras do Centro Paula Souza?",
-      a: "Sim. O motor foi desenhado a partir das diretrizes do CPS — pontuação docente, intervalo mínimo de 11h, prioridade para indeterminados, vínculo único e restrições de jornada são aplicados automaticamente em cada geração.",
+      a: "Sim. O motor foi desenhado a partir das diretrizes do CPS: pontuação docente, intervalo mínimo de 11h, prioridade para indeterminados, vínculo único e restrições de jornada são aplicados automaticamente em cada geração.",
     },
     {
       q: "Quanto tempo leva para gerar uma grade completa?",
@@ -1164,7 +1042,7 @@ function FAQ() {
     },
     {
       q: "Funciona tanto em ETECs quanto em FATECs?",
-      a: "Sim. As particularidades de cada modalidade — turnos, regime docente e calendário acadêmico — são tratadas em perfis institucionais separados na mesma plataforma.",
+      a: "Sim. As particularidades de cada modalidade (turnos, regime docente e calendário acadêmico) são tratadas em perfis institucionais separados na mesma plataforma.",
     },
     {
       q: "Os professores precisam instalar algo?",
@@ -1183,10 +1061,6 @@ function FAQ() {
 
   return (
     <section id="faq" className="relative overflow-hidden py-28">
-      {/* manchas de cor no fundo */}
-      <div className="pointer-events-none absolute -left-32 top-20 -z-10 h-80 w-80 rounded-full bg-brand/20 blur-3xl animate-blob" />
-      <div className="pointer-events-none absolute -right-24 bottom-10 -z-10 h-96 w-96 rounded-full bg-brand-accent/25 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} />
-
       <div className="mx-auto max-w-4xl px-6">
         <SectionEyebrow
           eyebrow="Perguntas frequentes"
@@ -1200,14 +1074,9 @@ function FAQ() {
             return (
               <div
                 key={f.q}
-                className="reveal group relative overflow-hidden rounded-2xl border border-border bg-white transition-all duration-500 hover:border-brand/40 hover:shadow-float"
+                className="reveal group relative overflow-hidden rounded-2xl border border-border bg-white transition-colors duration-300 hover:border-ink/20"
                 style={{ transitionDelay: `${i * 60}ms` }}
               >
-                {/* brilho */}
-                <div
-                  className={`pointer-events-none absolute inset-x-0 -top-px h-px bg-gradient-to-r from-transparent via-brand to-transparent transition-opacity duration-500 ${isOpen ? "opacity-100" : "opacity-0 group-hover:opacity-60"
-                    }`}
-                />
                 <button
                   type="button"
                   onClick={() => setOpen(isOpen ? null : i)}
@@ -1215,9 +1084,9 @@ function FAQ() {
                   aria-expanded={isOpen}
                 >
                   <span
-                    className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl transition-all duration-300 ${isOpen
-                      ? "bg-gradient-brand text-white shadow-brand"
-                      : "bg-brand/10 text-brand group-hover:bg-brand/15"
+                    className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl transition-colors duration-300 ${isOpen
+                      ? "bg-ink text-white"
+                      : "bg-ink/5 text-ink"
                       }`}
                   >
                     <HelpCircle className="h-5 w-5" />
@@ -1226,7 +1095,7 @@ function FAQ() {
                     {f.q}
                   </span>
                   <span
-                    className={`grid h-8 w-8 shrink-0 place-items-center rounded-full border border-border text-muted-foreground transition-transform duration-300 ${isOpen ? "rotate-45 border-brand/40 bg-brand/5 text-brand" : ""
+                    className={`grid h-8 w-8 shrink-0 place-items-center rounded-full border border-border text-muted-foreground transition-transform duration-300 ${isOpen ? "rotate-45 border-ink/30 text-ink" : ""
                       }`}
                   >
                     <Plus className="h-4 w-4" />
@@ -1247,16 +1116,16 @@ function FAQ() {
           })}
         </div>
 
-        <div className="reveal mt-10 flex flex-col items-center justify-center gap-3 rounded-2xl border border-brand/15 bg-gradient-to-br from-brand/5 via-white to-brand-accent/5 px-6 py-8 text-center sm:flex-row sm:text-left">
+        <div className="reveal mt-10 flex flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-muted/60 px-6 py-8 text-center sm:flex-row sm:text-left">
           <div className="flex-1">
             <h3 className="font-display text-lg font-bold text-ink">Ficou alguma dúvida?</h3>
             <p className="mt-1 text-sm text-muted-foreground">
-              Fale com a equipe Didaskaros — respondemos em até 24h úteis.
+              Fale com a equipe do Didáskaros.
             </p>
           </div>
           <a
             href="#cta"
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-brand px-5 py-3 text-sm font-semibold text-white shadow-brand shine-on-hover transition-all hover:-translate-y-0.5"
+            className="inline-flex items-center gap-2 rounded-xl bg-ink px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand"
           >
             Falar com a equipe
             <ArrowRight className="h-4 w-4" />
@@ -1272,36 +1141,29 @@ function FinalCTA() {
   return (
     <section id="cta" className="relative overflow-hidden py-28">
       <div className="mx-auto max-w-6xl px-6">
-        <div data-luz className="grao reveal relative overflow-hidden rounded-3xl bg-dark-section p-10 text-center shadow-float sm:p-16">
-          <div className="piso-3d" aria-hidden>
-            <div className="piso-3d-grade" />
-          </div>
-          <div className="luz-cursor" aria-hidden />
-          <div className="absolute -top-32 left-1/2 -translate-x-1/2 h-[400px] w-[700px] rounded-full bg-brand/40 blur-3xl" />
+        <div className="reveal relative overflow-hidden rounded-3xl bg-dark-section p-10 text-center sm:p-16">
           <div className="relative">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold text-brand-accent">
-              <Building2 className="h-3.5 w-3.5" /> Centro Paula Souza
-            </span>
-            <h2 className="mx-auto mt-5 max-w-3xl font-display text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
+            <p className="text-sm font-semibold text-white/60">Centro Paula Souza</p>
+            <h2 className="mx-auto mt-4 max-w-3xl font-display text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
               Transformando a gestão acadêmica do Centro Paula Souza
             </h2>
             <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-white/70 sm:text-lg">
-              Uma solução moderna para uma gestão mais eficiente. Conheça o Didaskaros e veja
-              como ETECs e FATECs podem ganhar tempo, transparência e tranquilidade.
+              Cadastre a sua unidade e veja como ETECs e FATECs podem montar a grade com menos
+              retrabalho e sem conflito de horário.
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <a
-                href="#"
-                className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-ink shadow-float transition-all hover:-translate-y-0.5"
+              <Link
+                to="/cadastro"
+                className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-ink transition-colors hover:bg-blue-50"
               >
-                Solicitar Demonstração
+                Cadastrar
                 <ArrowRight className="h-4 w-4" />
-              </a>
+              </Link>
               <a
                 href="#funcionalidades"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition-all hover:bg-white/10"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10"
               >
-                Conhecer Plataforma
+                Conhecer a plataforma
               </a>
             </div>
           </div>
@@ -1317,11 +1179,11 @@ function Footer() {
     <footer className="border-t border-border bg-white">
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-6 py-16 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
-          <a href="#top" className="logo-landing inline-flex" aria-label="Didáskaros — voltar ao início">
+          <a href="#top" className="logo-landing inline-flex" aria-label="Didáskaros, voltar ao início">
             <Logo cor="#0F172A" className="w-40" />
           </a>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">
-            Sistema inteligente para gestão acadêmica do Centro Paula Souza — ETECs e FATECs.
+            Gestão de horários para as ETECs e FATECs do Centro Paula Souza.
           </p>
           <div className="mt-5 flex items-center gap-2">
             {[Github, Linkedin, Twitter, Mail].map((Icon, i) => (
@@ -1346,12 +1208,12 @@ function Footer() {
         />
         <FooterCol
           title="Contato"
-          links={["Solicitar Demo", "Suporte", "Equipe", "Imprensa"]}
+          links={[["Cadastrar", "/cadastro"], "Suporte", "Equipe", "Imprensa"]}
         />
       </div>
       <div className="border-t border-border">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-6 py-6 text-xs text-muted-foreground sm:flex-row">
-          <p>© 2026 Didaskaros. Projeto acadêmico — TCC 2026.</p>
+          <p>© 2026 Didáskaros. Projeto acadêmico, TCC 2026.</p>
           <p className="flex items-center gap-2">
             <Shield className="h-3.5 w-3.5" /> Compatível com diretrizes do Centro Paula Souza.
           </p>
@@ -1361,18 +1223,20 @@ function Footer() {
   );
 }
 
-function FooterCol({ title, links }: { title: string; links: string[] }) {
+// link pode ser so o texto (fica "#") ou [texto, rota]
+function FooterCol({ title, links }: { title: string; links: (string | [string, string])[] }) {
+  const classe = "text-sm text-muted-foreground transition-colors hover:text-ink";
   return (
     <div>
       <h4 className="font-display text-sm font-bold text-ink">{title}</h4>
       <ul className="mt-4 space-y-2">
-        {links.map((l) => (
-          <li key={l}>
-            <a href="#" className="text-sm text-muted-foreground transition-colors hover:text-ink">
-              {l}
-            </a>
-          </li>
-        ))}
+        {links.map((l) =>
+          typeof l === "string" ? (
+            <li key={l}><a href="#" className={classe}>{l}</a></li>
+          ) : (
+            <li key={l[0]}><Link to={l[1]} className={classe}>{l[0]}</Link></li>
+          ),
+        )}
       </ul>
     </div>
   );
@@ -1393,7 +1257,7 @@ function VoltarAoTopo() {
       type="button"
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
       aria-label="Voltar ao topo"
-      className={`voltar-topo group fixed bottom-6 right-6 z-50 grid h-12 w-12 place-items-center rounded-2xl bg-gradient-brand text-white shadow-brand ring-4 ring-white/70 hover:-translate-y-1 ${visivel ? "" : "oculto"
+      className={`voltar-topo group fixed bottom-6 right-6 z-50 grid h-12 w-12 place-items-center rounded-2xl bg-ink text-white shadow-float transition-colors hover:bg-brand ${visivel ? "" : "oculto"
         }`}
     >
       <ArrowUp className="h-5 w-5 transition-transform duration-300 group-hover:-translate-y-0.5" />
@@ -1407,7 +1271,7 @@ export default function Landing() {
   useEfeitosLanding();
   useEffect(() => {
     const anterior = document.title;
-    document.title = "Didaskaros — Gestão acadêmica inteligente para o CPS";
+    document.title = "Didáskaros · Grade horária para ETECs e FATECs";
     return () => {
       document.title = anterior;
     };
@@ -1424,7 +1288,6 @@ export default function Landing() {
         <CPSDifferential />
         <Explosao />
         <Mockups />
-        <Benefits />
         <Audiences />
         <FAQ />
         <FinalCTA />

@@ -1,6 +1,6 @@
 // cadastros: o q o coordenador faz na tela tem q chegar certo no banco (e o erro da api tem q voltar pra tela)
 import { expect, test, type Page } from "@playwright/test";
-import { abrir, anotarRequisicao, campo, conferir, contar, respostaDa, um } from "./apoio";
+import { abrir, anotarRequisicao, campo, conferir, contar, respostaDa, soDigitos, um } from "./apoio";
 
 const form = (page: Page) => page.locator("form").first();
 const salvar = (page: Page, texto = "Cadastrar") => form(page).getByRole("button", { name: texto, exact: true }).click();
@@ -84,7 +84,8 @@ test.describe.serial("Cadastros", () => {
       "SELECT id, telefone, contrato, pontuacao_cps FROM professor WHERE email = 'helena.prado@etec.sp.gov.br'");
     const linha = page.locator("tbody tr", { hasText: "Helena Prado" });
     await conferir("TI-007", "Contrato", (await linha.locator("td").nth(3).textContent())?.trim(), p.contrato === "DETERMINADO" ? "Determ." : "Indeterm.");
-    await conferir("TI-007", "Pontuação CPS", (await linha.locator("td").nth(4).textContent())?.trim(), String(Number(p.pontuacao_cps)));
+    // a tela mostra com virgula (77,5) e o banco guarda com ponto (77.50)
+    await conferir("TI-007", "Pontuação CPS", (await linha.locator("td").nth(4).textContent())?.trim(), Number(p.pontuacao_cps).toLocaleString("pt-BR"));
     await conferir("TI-007", "Disciplinas habilitadas", (await linha.locator("td").nth(1).textContent())?.trim(),
       (await um<{ s: string }>("SELECT GROUP_CONCAT(d.sigla) s FROM habilitacao h JOIN disciplina d ON d.id = h.disciplina_id WHERE h.professor_id = ?", [p.id])).s);
     await conferir("TI-007", "Horários indisponíveis", (await linha.locator("td").nth(2).textContent())?.trim(),
@@ -159,5 +160,25 @@ test.describe.serial("Cadastros", () => {
     await conferir("TI-011", "Habilitações, indisponibilidades e compromissos do professor",
       await contar(`SELECT (SELECT COUNT(*) FROM habilitacao WHERE professor_id = ?) + (SELECT COUNT(*) FROM indisponibilidade WHERE professor_id = ?)
                    + (SELECT COUNT(*) FROM compromisso_externo WHERE professor_id = ?) n`, [id, id, id]), 0);
+  });
+
+  test("TI-026 · RF001 · cadastra aluno em duas turmas pela tela e as matrículas vão pra turma_aluno", async ({ page }) => {
+    await abrir(page, "/alunos");
+    await campo(page, "Nome completo").fill("Bruna Teixeira");
+    await campo(page, "RM").fill("24077");
+    await campo(page, "CPF").fill("28471590379");
+    await campo(page, "E-mail").fill("bruna.teixeira@etec.sp.gov.br");
+    await form(page).getByRole("button", { name: "1DS · Manhã", exact: true }).click();
+    await form(page).getByRole("button", { name: "2INFO · Noite", exact: true }).click();
+    const r = respostaDa(page, "POST", "/alunos");
+    await salvar(page);
+    anotarRequisicao("TI-026", "Cadastrar aluno", await r, 201);
+    await expect(aviso(page)).toContainText("Aluno cadastrado");
+
+    const a = await um<{ id: number; cpf: string }>("SELECT id, cpf FROM aluno WHERE rm = '24077'");
+    const linha = page.locator("tbody tr", { hasText: "Bruna Teixeira" });
+    await conferir("TI-026", "CPF (tela com máscara × banco só com números)", (await linha.locator("td").nth(2).textContent())?.trim(), a.cpf, soDigitos);
+    await conferir("TI-026", "Turmas do aluno", (await linha.locator("td").nth(3).textContent())?.trim(),
+      (await um<{ s: string }>("SELECT GROUP_CONCAT(t.codigo ORDER BY t.codigo SEPARATOR ' · ') s FROM turma_aluno ta JOIN turma t ON t.id = ta.turma_id WHERE ta.aluno_id = ?", [a.id])).s);
   });
 });

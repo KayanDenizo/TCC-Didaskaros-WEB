@@ -2,6 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { exec, select, transaction, type Conn } from "../db.js";
 import { HttpError, idParam, parse } from "../http.js";
+import { cpfValido } from "../cpf.js";
 
 export const TURNOS = ["MANHA", "TARDE", "NOITE"] as const;
 
@@ -99,6 +100,7 @@ export const professorSchema = z.object({
 const INVALIDOS = {
   disciplina: "Há disciplinas inválidas na requisição.",
   professor: "Há professores inválidos na requisição.",
+  turma: "Há turmas inválidas na requisição.",
 };
 
 async function garantirDaUnidade(tabela: keyof typeof INVALIDOS, ids: number[], unidadeId: number, conn: Conn) {
@@ -294,5 +296,82 @@ turmasRouter.delete("/:id", async (req, res) => {
   const { id } = parse(idParam, req.params);
   const { affectedRows } = await exec("DELETE FROM turma WHERE id = ? AND escola_id = ?", [id, req.sessao.unidadeId]);
   if (!affectedRows) throw new HttpError(404, "Turma não encontrada.");
+  res.status(204).end();
+});
+
+// alunos. a turma do aluno fica na turma_aluno (relacionamento Pertence), ai ele pode estar em mais de uma
+
+export const alunoSchema = z.object({
+  rm: z.string().trim().regex(/^\d{1,5}$/, "O RM tem até 5 números."),
+  cpf: z.string().transform((v) => v.replace(/\D/g, ""))
+    .pipe(z.string().length(11, "CPF inválido.").refine(cpfValido, "CPF inválido.")),
+  nome: z.string().trim().min(3, "Informe o nome do aluno.").max(100),
+  email: z.string().trim().email("E-mail inválido.").max(100),
+  turmaIds: z.array(z.number().int()).default([]),
+});
+
+// qual campo repetiu, pela chave unica q o banco reclamou
+function alunoRepetido(err: unknown): never {
+  const msg = String((err as { sqlMessage?: string })?.sqlMessage ?? "");
+  if ((err as { code?: string })?.code !== "ER_DUP_ENTRY") throw err;
+  if (msg.includes("uq_aluno_rm")) throw new HttpError(409, "Já existe um aluno com esse RM nesta unidade.");
+  if (msg.includes("uq_aluno_email")) throw new HttpError(409, "Já existe um aluno com esse e-mail nesta unidade.");
+  throw new HttpError(409, "Já existe um aluno com esse CPF.");
+}
+
+async function salvarTurmasAluno(alunoId: number, d: z.infer<typeof alunoSchema>, unidadeId: number, conn: Conn) {
+  const turmaIds = [...new Set(d.turmaIds)];
+  await garantirDaUnidade("turma", turmaIds, unidadeId, conn);
+  await exec("DELETE FROM turma_aluno WHERE aluno_id = ?", [alunoId], conn);
+  if (turmaIds.length) {
+    await exec("INSERT INTO turma_aluno (turma_id, aluno_id) VALUES ?", [turmaIds.map((t) => [t, alunoId])], conn);
+  }
+}
+
+export const alunosRouter = Router();
+
+alunosRouter.get("/", async (req, res) => {
+  const unidade = req.sessao.unidadeId;
+  const alunos = await select<{ id: number }>(
+    "SELECT id, rm, cpf, nome, email FROM aluno WHERE escola_id = ? ORDER BY nome", [unidade],
+  );
+  const turmas = await select<{ alunoId: number; turmaId: number }>(
+    `SELECT ta.aluno_id AS alunoId, ta.turma_id AS turmaId
+     FROM turma_aluno ta JOIN aluno a ON a.id = ta.aluno_id WHERE a.escola_id = ?`, [unidade],
+  );
+  res.json(alunos.map((a) => ({ ...a, turmaIds: turmas.filter((t) => t.alunoId === a.id).map((t) => t.turmaId) })));
+});
+
+alunosRouter.post("/", async (req, res) => {
+  const d = parse(alunoSchema, req.body);
+  const id = await transaction(async (conn) => {
+    const { insertId } = await exec(
+      "INSERT INTO aluno (escola_id, rm, cpf, nome, email) VALUES (?, ?, ?, ?, ?)",
+      [req.sessao.unidadeId, d.rm, d.cpf, d.nome, d.email.toLowerCase()], conn,
+    ).catch(alunoRepetido);
+    await salvarTurmasAluno(insertId, d, req.sessao.unidadeId, conn);
+    return insertId;
+  });
+  res.status(201).json({ id, ...d });
+});
+
+alunosRouter.put("/:id", async (req, res) => {
+  const { id } = parse(idParam, req.params);
+  const d = parse(alunoSchema, req.body);
+  await transaction(async (conn) => {
+    const { affectedRows } = await exec(
+      "UPDATE aluno SET rm = ?, cpf = ?, nome = ?, email = ? WHERE id = ? AND escola_id = ?",
+      [d.rm, d.cpf, d.nome, d.email.toLowerCase(), id, req.sessao.unidadeId], conn,
+    ).catch(alunoRepetido);
+    if (!affectedRows) throw new HttpError(404, "Aluno não encontrado.");
+    await salvarTurmasAluno(id, d, req.sessao.unidadeId, conn);
+  });
+  res.json({ id, ...d });
+});
+
+alunosRouter.delete("/:id", async (req, res) => {
+  const { id } = parse(idParam, req.params);
+  const { affectedRows } = await exec("DELETE FROM aluno WHERE id = ? AND escola_id = ?", [id, req.sessao.unidadeId]);
+  if (!affectedRows) throw new HttpError(404, "Aluno não encontrado.");
   res.status(204).end();
 });

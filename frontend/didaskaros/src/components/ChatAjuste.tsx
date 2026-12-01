@@ -102,7 +102,7 @@ export function ChatAjuste({ grade, onNovaVersao }: { grade: GradeDetalhe; onNov
 
         {mensagens.map((m, i) => m.papel === "coordenador" ? (
           <div key={i} className="flex justify-end animate-fade-in-up">
-            <p className="max-w-[75%] whitespace-pre-wrap text-[13px] leading-relaxed text-white bg-gradient-to-br from-[#1E4DA1] to-blue-600 px-4 py-2.5 rounded-2xl rounded-br-md shadow-sm">
+            <p className="max-w-[75%] whitespace-pre-wrap text-[13px] leading-relaxed text-white bg-[#1E4DA1] px-4 py-2.5 rounded-2xl rounded-br-md">
               {m.texto}
             </p>
           </div>
@@ -145,7 +145,7 @@ export function ChatAjuste({ grade, onNovaVersao }: { grade: GradeDetalhe; onNov
           aria-label={`Mensagem para a ${NOME_IA}`}
           className="flex-1 resize-none max-h-32 px-4 py-2.5 rounded-xl border border-gray-200 text-[13px] text-gray-800 placeholder-gray-300 outline-none transition-all focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
         <button type="submit" disabled={!texto.trim() || pensando} aria-label="Enviar"
-          className="w-10 h-10 shrink-0 rounded-xl flex items-center justify-center text-white bg-gradient-to-br from-[#1E4DA1] to-blue-600 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:scale-95 disabled:opacity-40 disabled:hover:translate-y-0 disabled:hover:shadow-none">
+          className="w-10 h-10 shrink-0 rounded-xl flex items-center justify-center text-white bg-[#1E4DA1] transition-colors duration-200 hover:bg-[#193f86] active:scale-95 disabled:opacity-40 disabled:hover:bg-[#1E4DA1]">
           <Icons.Send />
         </button>
       </form>
@@ -155,7 +155,7 @@ export function ChatAjuste({ grade, onNovaVersao }: { grade: GradeDetalhe; onNov
 
 function AvatarIA({ ativo }: { ativo?: boolean }) {
   return (
-    <span className={`w-8 h-8 shrink-0 rounded-xl flex items-center justify-center text-white bg-gradient-to-br from-[#1E4DA1] to-blue-500 ${ativo ? "animate-breathe" : ""}`}>
+    <span className={`w-8 h-8 shrink-0 rounded-xl flex items-center justify-center bg-gray-100 text-gray-600 ${ativo ? "ring-2 ring-gray-200" : ""}`}>
       <Icons.Sparkles />
     </span>
   );

@@ -64,9 +64,8 @@ function Stepper({ step, onIr }: { step: Step; onIr: (s: Step) => void }) {
               <button type="button" disabled={!clicavel} onClick={() => onIr(n)}
                 className={`group flex items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors ${clicavel ? "hover:bg-gray-50" : "cursor-default"}`}>
                 <span className={`relative grid h-9 w-9 shrink-0 place-items-center rounded-full text-[13px] font-bold transition-all duration-500
-                  ${atual ? "bg-gradient-to-br from-[#1E4DA1] to-blue-500 text-white shadow-[0_6px_16px_-4px_rgba(37,99,235,0.55)]" : feito ? "bg-emerald-500 text-white" : "bg-gray-100 text-gray-400"}`}>
+                  ${atual ? "bg-[#1E4DA1] text-white" : feito ? "bg-gray-800 text-white" : "bg-gray-100 text-gray-400"}`}>
                   {feito ? <span className="animate-pop-in"><Icons.Check /></span> : n}
-                  {atual && <span className="absolute inset-0 rounded-full ring-4 ring-blue-500/15 animate-pulse" />}
                 </span>
                 <span className="hidden md:block">
                   <span className={`block text-[13px] font-semibold ${step >= n ? "text-gray-900" : "text-gray-400"}`}>{label}</span>
@@ -75,7 +74,7 @@ function Stepper({ step, onIr }: { step: Step; onIr: (s: Step) => void }) {
               </button>
               {i < STEPS.length - 1 && (
                 <div className="mx-2 h-[2px] flex-1 overflow-hidden rounded-full bg-gray-100">
-                  <div className={`h-full rounded-full bg-gradient-to-r from-emerald-400 to-emerald-500 transition-all duration-700 ease-out ${feito ? "w-full" : "w-0"}`} />
+                  <div className={`h-full rounded-full bg-gray-800 transition-all duration-700 ease-out ${feito ? "w-full" : "w-0"}`} />
                 </div>
               )}
             </li>
@@ -147,10 +146,9 @@ function ProgressoGeracao({ job, inicio, estimativa, concluido, aulasPorDia }: {
       <div className="grid items-center gap-10 px-10 py-12 lg:grid-cols-[1fr_360px]">
         <div>
           <div className="flex items-center gap-4">
-            <div className={`relative grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-white transition-colors duration-500
-              ${concluido ? "bg-emerald-500 animate-pop-in" : "bg-gradient-to-br from-[#1E4DA1] to-blue-500"}`}>
-              {concluido ? <span className="scale-150"><Icons.Check /></span> : <span className="scale-150 animate-sparkle"><Icons.Sparkles /></span>}
-              {!concluido && <span className="absolute inset-0 rounded-2xl ring-4 ring-blue-500/20 animate-ping [animation-duration:2s]" />}
+            <div className={`relative grid h-14 w-14 shrink-0 place-items-center rounded-2xl transition-colors duration-500
+              ${concluido ? "bg-emerald-500 text-white" : "bg-gray-100 text-gray-600"}`}>
+              <span className="scale-150">{concluido ? <Icons.Check /> : <Icons.Calendar />}</span>
             </div>
             <div className="min-w-0">
               <p className="text-[17px] font-bold text-gray-900">
@@ -185,8 +183,8 @@ function ProgressoGeracao({ job, inicio, estimativa, concluido, aulasPorDia }: {
                 <li key={e} className="flex items-center gap-3 text-[13px]">
                   <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full transition-all duration-500
                     ${feita ? "bg-emerald-500 text-white" : atual ? "bg-blue-50 ring-2 ring-blue-500" : "bg-gray-100"}`}>
-                    {feita ? <span className="scale-75 animate-pop-in"><Icons.Check /></span>
-                      : atual ? <span className="h-2 w-2 rounded-full bg-blue-600 animate-pulse" /> : null}
+                    {feita ? <span className="scale-75"><Icons.Check /></span>
+                      : atual ? <span className="h-2 w-2 rounded-full bg-blue-600" /> : null}
                   </span>
                   <span className={`transition-colors duration-300 ${feita ? "text-gray-500 line-through decoration-gray-300" : atual ? "font-semibold text-gray-900" : "text-gray-400"}`}>{e}</span>
                   {atual && !concluido && <span className="ml-auto text-[11px] font-medium text-blue-600">em andamento</span>}
@@ -222,7 +220,7 @@ function AvisosCadastro({ diagnostico }: { diagnostico: Diagnostico }) {
     <div className={`mb-5 rounded-2xl border px-5 py-4 animate-fade-in-up ${grave ? "bg-red-50/80 border-red-200" : "bg-amber-50/80 border-amber-200"}`}>
       <div className="flex items-start gap-3">
         <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl text-white ${grave ? "bg-red-500" : "bg-amber-500"}`}>
-          {grave ? <Icons.AlertTriangle /> : <Icons.Sparkles />}
+          <Icons.AlertTriangle />
         </span>
         <div className="min-w-0 flex-1">
           <p className={`text-[13px] font-bold ${grave ? "text-red-800" : "text-amber-900"}`}>
@@ -351,8 +349,8 @@ export default function GerarGrade() {
                 return (
                   <button key={t} type="button" onClick={() => setTurno(t)} aria-pressed={ativo}
                     className={`turno-opcao group relative overflow-hidden rounded-2xl border p-4 text-left transition-all duration-300 active:scale-[0.98]
-                      ${ativo ? "border-blue-500 bg-gradient-to-br from-blue-50 to-white shadow-[0_10px_30px_-12px_rgba(37,99,235,0.45)] ring-4 ring-blue-500/10" : "border-gray-200 bg-white hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md"}`}>
-                    <span className={`grid h-10 w-10 place-items-center rounded-xl transition-all duration-500 ${ativo ? "bg-blue-600 text-white rotate-0" : "bg-gray-100 text-gray-500 group-hover:rotate-12"}`}>
+                      ${ativo ? "border-blue-500 bg-blue-50/60 ring-2 ring-blue-500/15" : "border-gray-200 bg-white hover:border-gray-300"}`}>
+                    <span className="grid h-10 w-10 place-items-center rounded-xl bg-gray-100 text-gray-600">
                       <span className="scale-125"><Icon /></span>
                     </span>
                     <span className="mt-3 block text-[14px] font-bold text-gray-900">{TURNO_LABEL[t]}</span>
@@ -427,7 +425,7 @@ export default function GerarGrade() {
                       <span className={`shrink-0 tabular-nums ${estoura ? "font-bold text-red-600" : "text-gray-500"}`}>{aulas}/{horariosNaSemana}</span>
                     </div>
                     <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-gray-100">
-                      <div className={`h-full rounded-full transition-all duration-500 ${estoura ? "bg-red-500" : pct > 90 ? "bg-amber-400" : "bg-gradient-to-r from-blue-500 to-cyan-400"}`} style={{ width: `${pct}%` }} />
+                      <div className={`h-full rounded-full transition-all duration-500 ${estoura ? "bg-red-500" : pct > 90 ? "bg-amber-400" : "bg-blue-500"}`} style={{ width: `${pct}%` }} />
                     </div>
                     {estoura && <p className="mt-1 text-[10px] font-medium text-red-500">Mais aulas que horários — aumente as aulas por dia</p>}
                   </div>
@@ -466,9 +464,9 @@ export default function GerarGrade() {
               return (
                 <button key={p.label} type="button" role="switch" aria-checked={ativo} onClick={() => alternarPreferencia(p.label)}
                   className={`group flex items-center gap-4 rounded-2xl border p-4 text-left transition-all duration-300 animate-fade-in-up
-                    ${ativo ? "border-blue-300 bg-blue-50/50 shadow-[0_6px_20px_-12px_rgba(37,99,235,0.5)]" : "border-gray-200 bg-white hover:-translate-y-0.5 hover:border-gray-300 hover:shadow-sm"}`}
+                    ${ativo ? "border-blue-300 bg-blue-50/50" : "border-gray-200 bg-white hover:border-gray-300"}`}
                   style={{ animationDelay: `${i * 40}ms`, animationFillMode: "backwards" }}>
-                  <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl transition-colors duration-300 ${ativo ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-500 group-hover:text-gray-700"}`}>
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gray-100 text-gray-600">
                     <Icon />
                   </span>
                   <span className="min-w-0 flex-1">
@@ -513,7 +511,7 @@ export default function GerarGrade() {
 
             <div className="divide-y divide-gray-100">
               <div className="flex items-start gap-4 px-6 py-5">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600"><span className="scale-110">{(() => { const I = Icons[TURNO_INFO[turno].icon]; return <I />; })()}</span></span>
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gray-100 text-gray-600"><span className="scale-110">{(() => { const I = Icons[TURNO_INFO[turno].icon]; return <I />; })()}</span></span>
                 <div className="min-w-0 flex-1">
                   <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">Parâmetros</p>
                   <p className="mt-1 text-[15px] font-bold text-gray-900">{TURNO_LABEL[turno]} · {semestre}º semestre de {ano} · {aulasPorDia} aulas por dia</p>
@@ -526,13 +524,13 @@ export default function GerarGrade() {
               </div>
 
               <div className="flex items-start gap-4 px-6 py-5">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-violet-50 text-violet-600"><Icons.Settings /></span>
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gray-100 text-gray-600"><Icons.Settings /></span>
                 <div className="min-w-0 flex-1">
                   <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">Preferências ({todasPreferencias.length})</p>
                   <ul className="mt-2 space-y-1.5">
                     {todasPreferencias.map((p) => (
                       <li key={p} className="flex items-start gap-2 text-[13px] text-gray-700">
-                        <span className="mt-0.5 text-emerald-500"><Icons.Check /></span>{p}
+                        <span className="mt-px grid h-5 w-5 shrink-0 place-items-center rounded-full bg-gray-100 text-gray-700"><span className="scale-75"><Icons.Check /></span></span>{p}
                       </li>
                     ))}
                     {!todasPreferencias.length && <li className="text-[13px] text-gray-400">Nenhuma — só as regras obrigatórias.</li>}
@@ -566,7 +564,6 @@ export default function GerarGrade() {
             <Button variant="primary" onClick={gerar} disabled={!turmas.length || bloqueado}
               className="botao-gerar group mt-4 w-full py-3 text-[14px]"
               title={bloqueado ? "Resolva o que falta nos cadastros antes de gerar" : undefined}>
-              <span className="transition-transform duration-300 group-hover:rotate-12 group-hover:scale-125"><Icons.Sparkles /></span>
               Gerar grade
             </Button>
           </Card>
@@ -609,7 +606,7 @@ export default function GerarGrade() {
                   ? <Button variant="primary" onClick={() => setStep((s) => (s + 1) as Step)}>Próximo <Icons.ChevronRight /></Button>
                   : <Button variant="primary" onClick={gerar} disabled={!turmas.length || bloqueado} className="group"
                     title={bloqueado ? "Resolva o que falta nos cadastros antes de gerar" : undefined}>
-                    <span className="transition-transform duration-300 group-hover:rotate-12"><Icons.Sparkles /></span> Gerar grade
+                    Gerar grade
                   </Button>}
               </>
             ) : (
@@ -647,7 +644,7 @@ function GradeGerada({ grade, onEditando }: { grade: GradeDetalhe; onEditando: (
   return (
     <>
       <Card className="overflow-hidden animate-scale-in">
-        <div className={`relative overflow-hidden px-6 py-5 flex items-center gap-4 border-b ${grade.violacoes.length ? "bg-gradient-to-r from-red-50 to-white border-red-100" : "bg-gradient-to-r from-emerald-50 to-white border-emerald-100"}`}>
+        <div className={`relative overflow-hidden px-6 py-5 flex items-center gap-4 border-b ${grade.violacoes.length ? "bg-red-50/60 border-red-100" : "bg-emerald-50/60 border-emerald-100"}`}>
           <span className={`resultado-selo relative grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-white ${grade.violacoes.length ? "bg-red-500" : "bg-emerald-500"}`}>
             <span className="scale-125">{grade.violacoes.length ? <Icons.AlertTriangle /> : <Icons.Check />}</span>
           </span>

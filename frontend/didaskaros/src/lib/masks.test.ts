@@ -1,6 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { calcStrength, maskCPF, maskPhone, maskRF, validarCPF } from "./masks";
+import { calcStrength, lerDecimal, limparDecimal, maskCPF, maskPhone, maskRF, validarCPF } from "./masks";
 
 describe("Máscaras dos campos de cadastro (lib/masks.ts)", () => {
   test("RF001 · CPF é formatado enquanto a pessoa digita", () => {
@@ -64,5 +64,30 @@ describe("Força da senha (lib/masks.ts)", () => {
 
   test("RNF005 · 12 caracteres com maiúscula, número e símbolo é \"forte\" (nível 4)", () => {
     assert.equal(calcStrength("Didaskaros1!"), 4);
+  });
+});
+
+describe("Campo de pontuação CPS com vírgula (lib/masks.ts)", () => {
+  test("RF003 · aceita vírgula ou ponto e mostra com vírgula", () => {
+    assert.equal(limparDecimal("92,5"), "92,5");
+    assert.equal(limparDecimal("77.5"), "77,5");
+  });
+
+  test("RF003 · não deixa o zero da frente nem letra, e corta em 2 casas", () => {
+    assert.equal(limparDecimal("092,5"), "92,5");
+    assert.equal(limparDecimal("8a5"), "85");
+    assert.equal(limparDecimal("81,257"), "81,25");
+    assert.equal(limparDecimal("1,2,3"), "1,2");
+  });
+
+  test("RF003 · campo vazio vale 0 e dá pra apagar (antes voltava sozinho pra 0)", () => {
+    assert.equal(limparDecimal(""), "");
+    assert.equal(lerDecimal(""), 0);
+  });
+
+  test("RF003 · converte o texto pro número que vai pra API", () => {
+    assert.equal(lerDecimal("92,5"), 92.5);
+    assert.equal(lerDecimal("92,"), 92);
+    assert.equal(lerDecimal("9999,99"), 9999.99);
   });
 });

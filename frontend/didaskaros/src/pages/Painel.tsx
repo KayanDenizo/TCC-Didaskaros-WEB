@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import type { Painel as PainelData, Turno } from "../api/types";
 import { useAuth } from "../auth/AuthContext";
 import { Icons, type IconName } from "../components/icons";
-import { seguirCursor, soltarCursor, StatCard } from "../components/StatCard";
+import { StatCard } from "../components/StatCard";
 import { Alert, Card, Empty, Skeleton, StatusBadge } from "../components/ui";
 import { useApi } from "../hooks/useApi";
 import { dataCurta, dataLonga, iniciais, nomeGrade } from "../lib/format";
@@ -77,14 +77,8 @@ function BoasVindas({ nome, data, agora }: { nome: string; data: PainelData; ago
   ].filter(Boolean).join(" · ");
 
   return (
-    <section onPointerMove={seguirCursor} onPointerLeave={soltarCursor}
-      className="boas-vindas relative overflow-hidden rounded-3xl px-8 py-7 text-white animate-fade-up">
-      <div aria-hidden className="absolute inset-0 boas-vindas-grade" />
-      <div aria-hidden className="boas-vindas-luz absolute inset-0" />
-      <div aria-hidden className="absolute -right-20 -top-24 h-72 w-72 rounded-full bg-cyan-400/20 blur-3xl animate-blob" />
-      <div aria-hidden className="absolute -bottom-32 left-1/3 h-72 w-96 rounded-full bg-blue-500/25 blur-3xl animate-blob" style={{ animationDelay: "-6s" }} />
-
-      <div className="relative flex items-center gap-8 [perspective:1000px]">
+    <section className="boas-vindas relative overflow-hidden rounded-3xl px-8 py-7 text-white animate-fade-up">
+      <div className="relative flex items-center gap-8">
         <div className="min-w-0 flex-1">
           <p className="text-[12px] font-medium text-blue-100/70">{dataLonga(agora)}</p>
           <h1 className="mt-1.5 text-[28px] font-extrabold tracking-tight leading-tight">
@@ -93,12 +87,11 @@ function BoasVindas({ nome, data, agora }: { nome: string; data: PainelData; ago
           <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-blue-100/80">{resumo}.</p>
           <div className="mt-5 flex flex-wrap gap-2.5">
             <Link to="/gerar-grade"
-              className="brilho-botao group inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-[13px] font-semibold text-[#0F2456] shadow-[0_8px_24px_-8px_rgba(0,0,0,0.4)] transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.97]">
-              <span className="text-blue-600 transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110"><Icons.Sparkles /></span>
-              Gerar nova grade
+              className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-[13px] font-semibold text-[#0F2456] transition-colors duration-200 hover:bg-blue-50 active:scale-[0.97]">
+              <Icons.Plus /> Gerar nova grade
             </Link>
             <Link to="/grades"
-              className="inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-2.5 text-[13px] font-semibold text-white ring-1 ring-inset ring-white/20 backdrop-blur transition-all duration-200 hover:bg-white/15 hover:-translate-y-0.5 active:scale-[0.97]">
+              className="inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-2.5 text-[13px] font-semibold text-white ring-1 ring-inset ring-white/20 transition-colors duration-200 hover:bg-white/15 active:scale-[0.97]">
               <Icons.Calendar /> Ver grades
             </Link>
           </div>
@@ -110,7 +103,7 @@ function BoasVindas({ nome, data, agora }: { nome: string; data: PainelData; ago
             <>
               <div className="flex items-center justify-between">
                 <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${emAndamento ? "bg-emerald-400/20 text-emerald-200" : "bg-white/10 text-blue-100"}`}>
-                  {emAndamento && <span className="h-1.5 w-1.5 rounded-full bg-emerald-300 animate-pulse" />}
+                  {emAndamento && <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />}
                   {emAndamento ? "Acontecendo agora" : "Próxima aula"}
                 </span>
                 <span className="text-[13px] font-bold tabular-nums">{destaque.horario}</span>
@@ -124,7 +117,7 @@ function BoasVindas({ nome, data, agora }: { nome: string; data: PainelData; ago
               )}
               {emAndamento && (
                 <div className="mt-3 h-1 overflow-hidden rounded-full bg-white/15">
-                  <div className="h-full rounded-full bg-gradient-to-r from-emerald-300 to-cyan-300 transition-[width] duration-1000" style={{ width: `${Math.round(emAndamento.progresso * 100)}%` }} />
+                  <div className="h-full rounded-full bg-emerald-300 transition-[width] duration-1000" style={{ width: `${Math.round(emAndamento.progresso * 100)}%` }} />
                 </div>
               )}
             </>
@@ -162,7 +155,7 @@ function PrimeirosPassos({ totais }: { totais: PainelData["totais"] }) {
           <p className="text-[12px] text-gray-400 mt-0.5">{feitos} de {passos.length} cadastros concluídos</p>
         </div>
         <div className="h-2 w-40 overflow-hidden rounded-full bg-gray-100">
-          <div className="h-full rounded-full bg-gradient-to-r from-blue-600 to-cyan-400 transition-[width] duration-700" style={{ width: `${(feitos / passos.length) * 100}%` }} />
+          <div className="h-full rounded-full bg-blue-600 transition-[width] duration-700" style={{ width: `${(feitos / passos.length) * 100}%` }} />
         </div>
       </div>
       <div className="mt-4 grid grid-cols-4 gap-3">
@@ -171,8 +164,8 @@ function PrimeirosPassos({ totais }: { totais: PainelData["totais"] }) {
           const eProximo = i === proximo;
           return (
             <Link key={p.to} to={p.to}
-              className={`group relative flex items-center gap-3 rounded-xl border p-3 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${p.feito ? "border-emerald-200 bg-emerald-50/50" : eProximo ? "border-blue-300 bg-blue-50/60 ring-4 ring-blue-50" : "border-gray-200 bg-white"}`}>
-              <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg ${p.feito ? "bg-emerald-500 text-white" : eProximo ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-400"}`}>
+              className={`group relative flex items-center gap-3 rounded-xl border p-3 transition-colors duration-200 hover:border-gray-300 ${p.feito ? "border-emerald-200 bg-emerald-50/50" : eProximo ? "border-blue-300 bg-blue-50/60 ring-4 ring-blue-50" : "border-gray-200 bg-white"}`}>
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-gray-100 text-gray-600">
                 {p.feito ? <Icons.Check /> : <Icon />}
               </span>
               <span className="min-w-0">
@@ -212,7 +205,6 @@ function AulasHoje({ data, agora }: { data: PainelData; agora: Date }) {
               </span>
               <span className="relative flex justify-center">
                 <span className={`relative z-10 mt-3 h-3 w-3 rounded-full ring-4 ${b.situacao === "agora" ? "bg-blue-600 ring-blue-100" : b.situacao === "passada" ? "bg-gray-200 ring-white" : "bg-white ring-white border-2 border-blue-300"}`}>
-                  {b.situacao === "agora" && <span className="absolute inset-0 rounded-full bg-blue-500 animate-ping" />}
                 </span>
               </span>
               <div className="space-y-1.5">
@@ -229,7 +221,7 @@ function AulasHoje({ data, agora }: { data: PainelData; agora: Date }) {
                 ))}
                 {b.situacao === "agora" && (
                   <p className="flex items-center gap-1.5 pl-1 text-[11px] font-semibold text-blue-600">
-                    <span className="h-1.5 w-1.5 rounded-full bg-blue-600 animate-pulse" /> Em andamento
+                    <span className="h-1.5 w-1.5 rounded-full bg-blue-600" /> Em andamento
                   </p>
                 )}
               </div>
@@ -267,7 +259,7 @@ function GradesRecentes({ data }: { data: PainelData }) {
             return (
               <Link key={g.id} to={`/grades?id=${g.id}`}
                 className="group flex items-center gap-3 rounded-xl px-3 py-3 transition-colors duration-200 hover:bg-gray-50">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-blue-50 to-indigo-50 text-blue-600 ring-1 ring-inset ring-blue-100 transition-transform duration-300 group-hover:scale-105">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gray-100 text-gray-600 ring-1 ring-inset ring-gray-200">
                   <Icon />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -297,16 +289,7 @@ function GradesRecentes({ data }: { data: PainelData }) {
   );
 }
 
-// equipe docente
-const CORES_AVATAR = [
-  "from-blue-500 to-cyan-400",
-  "from-violet-500 to-indigo-400",
-  "from-emerald-500 to-teal-400",
-  "from-amber-500 to-orange-400",
-  "from-pink-500 to-rose-400",
-  "from-sky-500 to-blue-400",
-];
-
+// equipe docente. clicar no professor abre ele pra editar na tela de professores
 function EquipeDocente({ data }: { data: PainelData }) {
   const [busca, setBusca] = useState("");
   const ordenados = useMemo(() => [...data.professores].sort((a, b) => b.aulasSemana - a.aulasSemana), [data.professores]);
@@ -334,22 +317,24 @@ function EquipeDocente({ data }: { data: PainelData }) {
       </div>
       <div className="max-h-[440px] overflow-y-auto p-2">
         {visiveis.map((p, i) => (
-          <div key={p.id} className="group flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-gray-50">
-            <div className={`grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br text-[11px] font-bold text-white transition-transform duration-300 group-hover:scale-105 ${CORES_AVATAR[p.id % CORES_AVATAR.length]}`}>
+          <Link key={p.id} to={`/professores?id=${p.id}`} aria-label={`Abrir o cadastro de ${p.nome}`}
+            className="group flex items-center gap-3 rounded-xl px-3 py-2.5 outline-none transition-colors hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-blue-500/50">
+            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gray-100 text-[11px] font-bold text-gray-600">
               {iniciais(p.nome)}
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline justify-between gap-2">
-                <p className="truncate text-[13px] font-semibold text-gray-800">{p.nome}</p>
+                <p className="truncate text-[13px] font-semibold text-gray-800 group-hover:text-blue-700">{p.nome}</p>
                 <span className="shrink-0 text-[11px] font-bold tabular-nums text-gray-600">{p.aulasSemana}</span>
               </div>
               <p className="truncate text-[11px] text-gray-400">{p.disciplinas ?? "Sem disciplinas"}</p>
               <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-gray-100">
-                <div className="barra-carga h-full rounded-full bg-gradient-to-r from-blue-500 to-cyan-400"
+                <div className="barra-carga h-full rounded-full bg-blue-500"
                   style={{ width: `${(p.aulasSemana / maximo) * 100}%`, animationDelay: `${200 + i * 40}ms` }} />
               </div>
             </div>
-          </div>
+            <span className="shrink-0 text-gray-300 transition-colors group-hover:text-blue-500"><Icons.ChevronRight /></span>
+          </Link>
         ))}
         {!data.professores.length && <Empty>Nenhum professor cadastrado.</Empty>}
         {data.professores.length > 0 && !visiveis.length && <Empty>Ninguém encontrado para “{busca}”.</Empty>}

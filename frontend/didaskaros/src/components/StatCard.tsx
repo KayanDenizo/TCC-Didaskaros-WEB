@@ -20,34 +20,14 @@ function useContagem(alvo: number, atraso: number) {
   return valor;
 }
 
+// icone sempre cinza, so o de alerta fica vermelho (e aviso, nao enfeite)
 const CORES = {
-  blue: { icone: "bg-blue-50 text-blue-600 ring-blue-100", brilho: "rgba(37, 99, 235, 0.12)" },
-  emerald: { icone: "bg-emerald-50 text-emerald-600 ring-emerald-100", brilho: "rgba(16, 185, 129, 0.12)" },
-  amber: { icone: "bg-amber-50 text-amber-600 ring-amber-100", brilho: "rgba(245, 158, 11, 0.12)" },
-  violet: { icone: "bg-violet-50 text-violet-600 ring-violet-100", brilho: "rgba(139, 92, 246, 0.12)" },
-  red: { icone: "bg-red-50 text-red-600 ring-red-100", brilho: "rgba(239, 68, 68, 0.12)" },
+  blue: "bg-gray-100 text-gray-600 ring-gray-200",
+  emerald: "bg-gray-100 text-gray-600 ring-gray-200",
+  amber: "bg-gray-100 text-gray-600 ring-gray-200",
+  violet: "bg-gray-100 text-gray-600 ring-gray-200",
+  red: "bg-red-50 text-red-600 ring-red-100",
 };
-
-/**
- * guarda a posicao do mouse no elemento: `--cx/--cy` em px (pra luz) e
- * `--px/--py` de -1 a 1 (pras inclinacoes 3D no css)
- */
-export function seguirCursor(e: React.PointerEvent<HTMLElement>) {
-  const el = e.currentTarget;
-  const r = el.getBoundingClientRect();
-  const x = e.clientX - r.left;
-  const y = e.clientY - r.top;
-  el.style.setProperty("--cx", `${x}px`);
-  el.style.setProperty("--cy", `${y}px`);
-  el.style.setProperty("--px", ((x / r.width) * 2 - 1).toFixed(3));
-  el.style.setProperty("--py", ((y / r.height) * 2 - 1).toFixed(3));
-}
-
-export function soltarCursor(e: React.PointerEvent<HTMLElement>) {
-  const el = e.currentTarget;
-  el.style.setProperty("--px", "0");
-  el.style.setProperty("--py", "0");
-}
 
 export function StatCard({ label, value, detail, icon, accent, delay = 0, to, children }: {
   label: string;
@@ -76,7 +56,7 @@ export function StatCard({ label, value, detail, icon, accent, delay = 0, to, ch
             </span>
           )}
         </p>
-        <span className={`cartao-3d-icone grid h-10 w-10 place-items-center rounded-xl ring-1 ring-inset ${cor.icone}`}>
+        <span className={`grid h-10 w-10 place-items-center rounded-xl ring-1 ring-inset ${cor}`}>
           <Icon />
         </span>
       </div>
@@ -91,10 +71,8 @@ export function StatCard({ label, value, detail, icon, accent, delay = 0, to, ch
   );
 
   const comum = {
-    onPointerMove: seguirCursor,
-    onPointerLeave: soltarCursor,
     className: `painel-cartao vidro group relative flex flex-col rounded-2xl p-5 animate-fade-up outline-none ${to ? "cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-500/50" : ""}`,
-    style: { animationDelay: `${delay}ms`, "--brilho": cor.brilho } as React.CSSProperties,
+    style: { animationDelay: `${delay}ms` } as React.CSSProperties,
   };
 
   return to

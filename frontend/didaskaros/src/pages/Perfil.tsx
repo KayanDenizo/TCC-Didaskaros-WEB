@@ -58,10 +58,10 @@ export function CardProfile({ nome, iniciais, categoria, unidade, children }: Ca
 
       <div className="flex flex-col items-center justify-center relative">
         <div
-          className=" bg-gradient-to-r from-[#112963] via-[#2149ac] to-[#296fe7] w-full h-[100px] bg-clip rounded-t-[12px]">
+          className=" bg-[#142e68] w-full h-[100px] bg-clip rounded-t-[12px]">
         </div>
         <div
-          className="pfp absolute shadow-[0 0 8px rgba(0, 0, 0, 0.4)] top-0 border-8 border-white w-[140px] h-[140px] rounded-full bg-gradient-to-r from-[#2d6ced] to-[#579bf8] flex items-center justify-center text-white text-[50px] my-2 font-bold">
+          className="pfp absolute shadow-[0 0 8px rgba(0, 0, 0, 0.4)] top-0 border-8 border-white w-[140px] h-[140px] rounded-full bg-blue-600 flex items-center justify-center text-white text-[50px] my-2 font-bold">
           {iniciais}
         </div>
           <div
@@ -358,7 +358,7 @@ export function ProfilePage() {
 
             <Btn
               title="Salvar alterações"
-              btn="shine-on-hover hover:bg-blue-700 bg-gradient-to-r from-[#2353aa] via-[#296fe7] to-[#3883e5] text-white"
+              btn="bg-[#1E4DA1] hover:bg-[#193f86] text-white"
             />
           </div>
 

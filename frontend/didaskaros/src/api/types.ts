@@ -57,6 +57,15 @@ export interface Carga {
   professorId: number | null;
 }
 
+export interface Aluno {
+  id: number;
+  rm: string;
+  cpf: string;
+  nome: string;
+  email: string;
+  turmaIds: number[];
+}
+
 export interface Turma {
   id: number;
   codigo: string;

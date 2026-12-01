@@ -16,6 +16,7 @@ import Professores from "./pages/Professores";
 import RecuperarSenha from "./pages/RecuperarSenha";
 import Salas from "./pages/Salas";
 import Turmas from "./pages/Turmas";
+import Alunos from "./pages/Alunos";
 
 const pagina = (path: string, element: React.ReactNode, handle: RouteHandle) => ({ path, element, handle });
 
@@ -35,6 +36,7 @@ const router = createBrowserRouter([
         pagina("/gerar-grade", <GerarGrade />, { title: "Gerar Grade", section: "Planejamento" }),
         pagina("/professores", <Professores />, { title: "Professores", section: "Cadastros" }),
         pagina("/turmas", <Turmas />, { title: "Turmas", section: "Cadastros" }),
+        pagina("/alunos", <Alunos />, { title: "Alunos", section: "Cadastros" }),
         pagina("/disciplinas", <Disciplinas />, { title: "Disciplinas", section: "Cadastros" }),
         pagina("/salas", <Salas />, { title: "Salas", section: "Cadastros" }),
         pagina("/perfil", <Perfil />, { title: "Meu Perfil", section: "Conta" }),
