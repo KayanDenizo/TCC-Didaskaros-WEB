@@ -21,7 +21,7 @@ export function TelaAcesso({ children }: { children: ReactNode }) {
 }
 
 export const cartaoAcesso =
-  "w-full max-w-[440px] animate-fade-in-up rounded-2xl border border-[#DCE3F3] bg-white px-7 py-9 shadow-[0_1px_2px_rgba(15,36,86,0.04),0_18px_40px_-20px_rgba(15,36,86,0.18)] sm:px-10";
+  "w-full max-w-[540px] animate-fade-in-up rounded-2xl border border-[#DCE3F3] bg-white px-7 py-9 shadow-[0_1px_2px_rgba(15,36,86,0.04),0_18px_40px_-20px_rgba(15,36,86,0.18)] sm:px-10";
 
 export const botaoAcesso =
   "group inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#1E4DA1] text-[15px] font-semibold text-white transition-colors hover:bg-[#193F87] active:bg-[#163674] disabled:cursor-wait disabled:opacity-80";
@@ -71,64 +71,55 @@ export function CaixaAviso({ aviso, children }: { aviso: Aviso; children?: React
   );
 }
 
-// faixa de cor por area da disciplina, no mesmo estilo das celulas da grade do sistema
-// (tecnicas, exatas, linguagens, humanas e biologicas)
-const AREA: Record<string, string> = {
-  PW: "border-sky-300", BD: "border-sky-300", DS: "border-sky-300", APS: "border-sky-300",
-  MAT: "border-amber-300", FIS: "border-amber-300", QUI: "border-amber-300",
-  POR: "border-violet-300", ING: "border-violet-300",
-  HIS: "border-emerald-300", GEO: "border-emerald-300", BIO: "border-emerald-300",
-};
-
-const DIAS = ["Seg", "Ter", "Qua", "Qui", "Sex"];
-// linhas = aulas do dia, colunas = segunda a sexta
-const AULAS: { hora: string; siglas: string[] }[] = [
-  { hora: "07:30", siglas: ["MAT", "POR", "DS", "APS", "PW"] },
-  { hora: "08:20", siglas: ["MAT", "BD", "DS", "APS", "PW"] },
-  { hora: "09:10", siglas: ["PW", "BD", "MAT", "POR", "BD"] },
-  { hora: "10:20", siglas: ["PW", "ING", "FIS", "QUI", "ING"] },
-  { hora: "11:10", siglas: ["POR", "HIS", "GEO", "BIO", "MAT"] },
-];
-
-// lado esquerdo: o q e o sistema + um pedaco de grade
+// lado esquerdo: o q e o sistema
 function PainelApresentacao() {
   return (
-    <aside className="relative hidden w-1/2 max-w-[760px] flex-col justify-between overflow-hidden bg-[#142e68] px-14 py-10 text-white lg:flex xl:px-20">
+    <aside className="relative hidden w-1/2 max-w-[760px] flex-col justify-between overflow-hidden bg-[#152e68] px-14 py-10 text-white lg:flex xl:px-20">
+
       <Link to="/" aria-label="Didáskaros, página inicial" className="w-fit">
         <Logo className="w-40" />
       </Link>
 
       <div className="py-10">
+        <div
+          className="status border-2 border-[#c7c7c7]/40 w-fit px-5 py-1 rounded-[30px] my-5 bg-[#c7c7c7]/15 font-[600] text-[#c7c7c7]/80 text-[Inter] flex items-center gap-3">
+          <div
+            className="bg-green-400 w-2 h-2 rounded-full inline-block  shadow-[0_0_12px_3px_rgba(16,214,154,0.55)]">
+          </div>
+          Sistema ativo 2027
+        </div>
         <p className="text-[40px] font-extrabold leading-[1.06] tracking-[-0.025em] xl:text-[44px]">
           Gestão de grades<br />
-          <span className="text-blue-300">sem conflitos.</span>
-        </p>
-        <p className="mt-5 max-w-[420px] text-[15px] leading-relaxed text-white/60">
-          Cadastre professores, turmas e salas. O Didáskaros monta a grade respeitando a disponibilidade de cada docente e as regras do Centro Paula Souza.
+
+          <span className="bg-gradient-to-r from-[#53acff]/90 via-[#a00fff] to-[#b146ef]/50 bg-clip-text text-transparent tracking-tight">
+            sem conflitos.
+          </span>
         </p>
 
-        <figure aria-hidden className="mt-9 max-w-[440px] rounded-xl border border-white/10 bg-white/[0.03] p-4">
-          <figcaption className="mb-3 flex items-center justify-between text-[12px]">
-            <span className="font-semibold text-white/85">2º DS · Manhã</span>
-            <span className="text-emerald-300/90">Publicada</span>
-          </figcaption>
-          <div className="grid grid-cols-[44px_repeat(5,1fr)] gap-1 text-[10.5px]">
-            <span />
-            {DIAS.map((d) => <span key={d} className="pb-1 text-center font-medium uppercase tracking-wide text-white/40">{d}</span>)}
-            {AULAS.map((linha, i) => (
-              <div key={linha.hora} className="contents">
-                {i === 3 && <span className="col-span-6 my-0.5 border-t border-dashed border-white/10" />}
-                <span className="self-center font-mono text-white/40">{linha.hora}</span>
-                {linha.siglas.map((s, d) => (
-                  <span key={d} className={`flex h-7 items-center rounded-[5px] border-l-2 bg-white/[0.06] pl-2 font-semibold tracking-wide text-white/80 ${AREA[s]}`}>{s}</span>
-                ))}
-              </div>
-            ))}
+        <p className="mt-5 max-w-[420px] text-[15px] leading-relaxed text-white/60 my-[50px] text-justify">
+          Montagem automática de horários para <strong>ETECs e FATECs</strong>: disponibilidade de docentes, carga horária
+          e
+          salas resolvidas em uma única passagem.
+        </p>
+
+        <div className="grid grid-cols-3 text-[#96a1bb] ">
+          <div className="block max-w-[110px]">
+            <h2 className="text-white font-bold text-[26px]">10s</h2> <span>para gerar uma grade</span>
           </div>
-        </figure>
+          <div className="block max-w-[110px]">
+            <h2 className="text-white font-bold text-[26px]">0</h2> <span>conflitos garantidos</span>
+          </div>
+          <div className="block max-w-[110px]">
+            <h2 className="text-white font-bold text-[26px]">4</h2> <span>perfis de acesso</span>
+          </div>
+        </div>
+
       </div>
 
-      <p className="text-[12px] text-white/60">© 2026 Didáskaros · Etec Uirapuru</p>
+
+      <p className="text-[12px] text-white/60">
+        © 2026 Didáskaros · Etec Uirapuru
+      </p>
     </aside>
   );
 }
