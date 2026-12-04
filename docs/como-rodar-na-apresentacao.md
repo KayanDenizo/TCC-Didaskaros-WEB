@@ -32,9 +32,11 @@ Abre o **Prompt de Comando** (cmd) numa pasta qualquer, por exemplo Documentos, 
 ```
 git clone https://github.com/KayanDenizo/TCC-Didaskaros-WEB.git
 git clone https://github.com/KayanDenizo/TCC-Didaskaros-MOBILE.git
+cd TCC-Didaskaros-MOBILE
+git switch ligacao-web
 ```
 
-O app só mostra a grade e salva a disponibilidade depois que a equipe do mobile fizer as mudanças de `docs/integracao-mobile/guia-app.md` no repositório deles. O script avisa se ainda não tiver.
+A ligação do app com o web está na branch `ligacao-web` do mobile. Se a equipe já tiver juntado ela na `main`, o `git switch` não é necessário. O script avisa se faltar.
 
 As duas pastas têm que ficar **uma do lado da outra**:
 
@@ -69,7 +71,7 @@ O usuário `equipe` é o mais seguro pra computador dos outros: ele lê e altera
 1. Dois cliques em `iniciar-demo-ensaio.cmd` de novo.
 2. Na primeira vez ele instala as dependências do web e do app. Demora alguns minutos e precisa de internet.
 3. Abrem 5 janelas: IA falsa, Web API, Web front, App Spring e App Expo. O navegador abre o site sozinho.
-4. Se o Windows perguntar sobre **Node.js** ou **Java** na rede, clica em **Permitir** e marca **Redes privadas**.
+4. Se o Windows perguntar sobre **Node.js** ou **Java** na rede, marca **Redes privadas** e **Redes públicas** e clica em **Permitir**. O roteador do celular costuma entrar como rede pública, e sem isso o celular não alcança o notebook.
 5. Segue o roteiro da Parte 3 pra conferir que tudo funciona.
 
 O ensaio usa uma **IA falsa** que monta uma grade válida sem gastar crédito. Na apresentação, use o `iniciar-demo.cmd` normal, que usa a IA de verdade.
@@ -122,7 +124,7 @@ Os professores de exemplo vão do RM **1001** (João Silva) ao **1010** (Ricardo
 | O QR code não abre o app ou fica carregando | Celular e notebook na mesma rede? Permitiu o Node.js no firewall? |
 | App: "Não foi possível conectar ao servidor" no login | Espera a janela "App - Spring" mostrar `Started BackendApplication`. Se nem abriu, falta o Java |
 | App entra mas não mostra nada | Confere se tem grade **publicada** no web |
-| O script fala "o app ainda não tem a ligação com o web" | Falta a equipe do mobile aplicar as mudanças do `docs/integracao-mobile/guia-app.md`. Depois, na pasta do mobile: `git pull` |
+| O script fala "o app ainda não tem a ligação com o web" | Na pasta do mobile: `git switch ligacao-web` (ou `git pull`, se a branch já foi juntada na `main`) |
 | Mudou de rede (ex.: chegou na escola) | Fecha as janelas e roda o `iniciar-demo.cmd` de novo, ele pega o IP novo |
 | "Gerar grade" dá erro de chave | Preenche a `ANTHROPIC_API_KEY` no `backend\.env` e roda de novo |
 | PowerShell diz "execução de scripts foi desabilitada" | Usa os arquivos `.cmd` (dois cliques) ou o Prompt de Comando, não o PowerShell |

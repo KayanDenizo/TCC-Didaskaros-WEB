@@ -13,6 +13,9 @@ rem ---- o q precisa ter no pc ----
 where node >nul 2>nul || ( echo Falta instalar o Node.js ^(versao LTS^): https://nodejs.org & pause & exit /b 1 )
 if not exist "%MOBILE%\package.json" ( echo Nao achei o projeto do mobile em %MOBILE% & echo Os dois repos tem q ficar na mesma pasta, um do lado do outro. & pause & exit /b 1 )
 
+rem ---- .env colado errado (linhas juntas, .env.txt): arruma sozinho ----
+node "%WEB%backend\src\scripts\arruma-env.mjs"
+
 rem ---- banco: o spring usa o mesmo do backend\.env ----
 if not exist "%WEB%backend\.env" (
   copy "%WEB%backend\.env.example" "%WEB%backend\.env" >nul
@@ -27,6 +30,14 @@ for /f "usebackq tokens=1,* delims==" %%a in ("%WEB%backend\.env") do (
   if "%%a"=="DB_PASSWORD" set "DB_PASSWORD=%%b"
   if "%%a"=="DB_NAME" set "DB_NAME=%%b"
   if "%%a"=="ANTHROPIC_API_KEY" set "CHAVE_IA=%%b"
+)
+set "FALTA="
+for %%v in (DB_HOST DB_PORT DB_USER DB_NAME) do if not defined %%v set "FALTA=!FALTA! %%v"
+if defined FALTA (
+  echo O backend\.env ta incompleto, falta:!FALTA!
+  echo Tem q ter uma informacao por linha. Arruma, salva e roda de novo.
+  notepad "%WEB%backend\.env"
+  pause & exit /b 1
 )
 set "SPRING_DATASOURCE_URL=jdbc:mysql://%DB_HOST%:%DB_PORT%/%DB_NAME%?allowPublicKeyRetrieval=true&useSSL=false"
 set "SPRING_DATASOURCE_USERNAME=%DB_USER%"
@@ -55,6 +66,7 @@ if defined JAVA_HOME ( echo  Java .............. %JAVA_HOME% ) else ( echo  Java
 echo  Mobile ............ %MOBILE% (branch %BRANCH%)
 if defined CHAVE_IA ( echo  Chave da IA ....... preenchida ) else ( echo  Chave da IA ....... VAZIA: gerar grade nao vai funcionar, use "iniciar-demo.cmd ia-falsa" pra ensaiar )
 echo.
+if "%DB_HOST%"=="127.0.0.1" echo  AVISO: o .env aponta pro banco local ^(XAMPP^). Pra apresentacao tem q ser o do Railway, ve se colou e salvou o .env certo.
 if not defined JAVA_OK echo  AVISO: nao achei o Java, o backend do app nao vai subir. Instala o Android Studio ou o Java 21 em adoptium.net
 if not exist "%MOBILE%\src\services\didaskaros.ts" echo  AVISO: o app ainda nao tem a ligacao com o web ^(grade e disponibilidade^). Ver docs\integracao-mobile\guia-app.md
 if /i "%~1"=="conferir" exit /b 0
