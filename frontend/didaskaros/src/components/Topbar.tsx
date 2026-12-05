@@ -15,7 +15,7 @@ export function Topbar() {
   const mac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
 
   return (
-    <header className="h-[60px] border-b border-gray-200/70 bg-white/75 backdrop-blur-xl backdrop-saturate-150 flex items-center px-6 gap-4 sticky top-0 z-40 print:hidden">
+    <header className="transicao-topo h-[60px] border-b border-gray-200/70 bg-white/75 backdrop-blur-xl backdrop-saturate-150 flex items-center px-6 gap-4 sticky top-0 z-40 print:hidden">
       <div className="min-w-0">
         <nav aria-label="Você está em" className="flex items-center gap-1.5 text-[11px] font-medium text-gray-400">
           <span>Didáskaros</span>

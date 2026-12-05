@@ -3,8 +3,8 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { iniciais } from "../lib/format";
 import { restaurarGeracao, statusDe, useGeracao, type StatusGeracao } from "../lib/geracao";
-import logo from "../assets/logo-didaskaros.png";
 import { Icons, type IconName } from "./icons";
+import { Logo } from "./Logo";
 
 const NAV: { section: string; items: { label: string; icon: IconName; to: string }[] }[] = [
   { section: "Geral", items: [{ label: "Painel Principal", icon: "Grid", to: "/painel" }] },
@@ -70,10 +70,10 @@ export function Sidebar() {
   }, [pathname]);
 
   return (
-    <aside className="sidebar fixed left-0 top-0 bottom-0 w-60 flex flex-col z-50 print:hidden">
+    <aside className="sidebar transicao-menu fixed left-0 top-0 bottom-0 w-60 flex flex-col z-50 print:hidden">
       <div className="px-5 h-[60px] border-b border-white/[0.08] flex items-center">
         <Link to="/painel" aria-label="Ir para o Painel Principal" className="cursor-pointer rounded-md">
-          <img src={logo} alt="Didáskaros" className="brand-mark h-9 w-auto select-none" draggable={false} />
+          <Logo className="brand-mark w-32 select-none" />
         </Link>
       </div>
 

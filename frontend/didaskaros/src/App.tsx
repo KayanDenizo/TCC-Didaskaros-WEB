@@ -47,6 +47,12 @@ const router = createBrowserRouter([
   { path: "*", element: <Navigate to="/painel" replace /> },
 ]);
 
+// toda troca de pagina (link, menu, redirect) passa pela view transition do navegador.
+// o react router so faz isso link por link, entao liga aqui de uma vez. navegador sem suporte troca na hora, como antes
+const navegar = router.navigate.bind(router) as (to: unknown, opts?: { viewTransition?: boolean }) => Promise<void>;
+router.navigate = ((to: unknown, opts?: { viewTransition?: boolean }) =>
+  navegar(to, { ...opts, viewTransition: opts?.viewTransition ?? true })) as typeof router.navigate;
+
 export default function App() {
   return <RouterProvider router={router} />;
 }

@@ -3,6 +3,10 @@ import { PaletaComandos } from "./PaletaComandos";
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
 
+// com view transition a entrada da pagina fica no css (::view-transition-new(conteudo)),
+// a animate-page-in so fica de reserva pra navegador sem suporte
+const temTransicao = typeof document !== "undefined" && "startViewTransition" in document;
+
 /** moldura das paginas de dentro: menu lateral + barra de cima */
 export function Layout() {
   const { pathname } = useLocation();
@@ -11,7 +15,7 @@ export function Layout() {
       <Sidebar />
       <main className="flex-1 ml-60 min-w-0 print:ml-0">
         <Topbar />
-        <div key={pathname} className="p-7 print:p-0 animate-page-in">
+        <div key={pathname} className={`transicao-conteudo p-7 print:p-0 ${temTransicao ? "" : "animate-page-in"}`}>
           <Outlet />
         </div>
       </main>

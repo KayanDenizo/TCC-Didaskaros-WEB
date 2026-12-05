@@ -57,6 +57,44 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+  /* o * nao pega os pseudo da view transition, entao desliga eles aqui */
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* troca de pagina (view transition, ligada no App.tsx).
+   dentro do sistema so o conteudo troca: a pagina velha some rapido e a nova sobe 8px aparecendo.
+   menu e barra de cima ficam parados. login, cadastro e landing cruzam a tela toda */
+.transicao-menu { view-transition-name: menu; }
+.transicao-topo { view-transition-name: topo; }
+.transicao-conteudo { view-transition-name: conteudo; }
+
+::view-transition-group(*) {
+  animation-duration: 0.28s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* o menu mostra direto o estado novo, senao o destaque do item aparece duplicado. ele desliza sozinho (.nav-marker) */
+::view-transition-old(menu) { display: none; }
+::view-transition-new(menu) { animation: none; }
+
+::view-transition-old(conteudo) {
+  animation: transicao-sai 0.12s ease-out both;
+  mix-blend-mode: normal;
+}
+::view-transition-new(conteudo) {
+  animation: transicao-entra 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
+  mix-blend-mode: normal;
+}
+
+@keyframes transicao-sai {
+  to { opacity: 0; }
+}
+@keyframes transicao-entra {
+  from { opacity: 0; transform: translateY(8px); }
 }
 
 @keyframes shimmer {
@@ -70,7 +108,7 @@
   animation: abertura-some 0.7s cubic-bezier(0.7, 0, 0.84, 0) 1.9s forwards;
 }
 .abertura-logo {
-  transform-origin: 83.87% 58.18%; /* o zoom entra pelo relogio */
+  transform-origin: 83.52% 60.15%; /* o zoom entra pelo relogio */
   animation:
     abertura-entra 0.7s cubic-bezier(0.22, 1, 0.36, 1) both,
     abertura-zoom 0.8s cubic-bezier(0.7, 0, 0.84, 0) 1.8s forwards;
@@ -80,6 +118,9 @@
   transform-box: fill-box;
   transform-origin: 50% 100%; /* gira em volta do centro do relogio */
 }
+/* parado fica 10:30, igual a logo da julia */
+.ponteiro-hora { transform: rotate(-45deg); }
+.ponteiro-minuto { transform: rotate(180deg); }
 .abertura-logo .ponteiro-minuto { animation: gira-minuto 1.4s cubic-bezier(0.65, 0, 0.35, 1) 0.3s both; }
 .abertura-logo .ponteiro-hora { animation: gira-hora 1.4s cubic-bezier(0.65, 0, 0.35, 1) 0.3s both; }
 

@@ -166,7 +166,15 @@ export default function Login() {
 
       </div>
 
-      <p className="mt-5 max-w-[440px] text-center text-[12.5px] text-slate-500">
+      <p className="mt-5 text-center text-[13.5px] text-slate-600">
+        Não tem conta?{" "}
+        <Link to="/cadastro"
+          className="rounded px-0.5 font-medium text-[#2563EB] underline-offset-2 hover:text-[#1E4DA1] hover:underline">
+          Cadastre-se
+        </Link>
+      </p>
+
+      <p className="mt-2 max-w-[440px] text-center text-[12.5px] text-slate-500">
         Professores e alunos usam o aplicativo Didáskaros no celular.
       </p>
     </TelaAcesso>
