@@ -330,7 +330,11 @@ export const alunoSchema = z.object({
   nome: z.string().trim().min(3, "Informe o nome do aluno.").max(100),
   email: z.string().trim().email("E-mail inválido.").max(100),
   turmaIds: z.array(z.number().int()).default([]),
+  // senha do aluno no app (entra com codigo da escola + RM + e-mail + essa senha). vazia na edicao = mantem a atual
+  senha: z.union([z.string().min(6, "A senha do app precisa ter pelo menos 6 caracteres.").max(72), z.literal("")]).optional().default(""),
 });
+
+const alunoSemSenha = ({ senha: _, ...d }: z.infer<typeof alunoSchema>) => d;
 
 // qual campo repetiu, pela chave unica q o banco reclamou
 function alunoRepetido(err: unknown): never {
@@ -355,40 +359,42 @@ export const alunosRouter = Router();
 alunosRouter.get("/", async (req, res) => {
   const unidade = req.sessao.unidadeId;
   const alunos = await select<{ id: number }>(
-    "SELECT id, rm, cpf, nome, email FROM aluno WHERE escola_id = ? ORDER BY nome", [unidade],
+    "SELECT id, rm, cpf, nome, email, (senha_hash IS NOT NULL) AS temSenha FROM aluno WHERE escola_id = ? ORDER BY nome", [unidade],
   );
   const turmas = await select<{ alunoId: number; turmaId: number }>(
     `SELECT ta.aluno_id AS alunoId, ta.turma_id AS turmaId
      FROM turma_aluno ta JOIN aluno a ON a.id = ta.aluno_id WHERE a.escola_id = ?`, [unidade],
   );
-  res.json(alunos.map((a) => ({ ...a, turmaIds: turmas.filter((t) => t.alunoId === a.id).map((t) => t.turmaId) })));
+  res.json(alunos.map((a) => ({ ...a, temSenha: !!(a as { temSenha?: number }).temSenha, turmaIds: turmas.filter((t) => t.alunoId === a.id).map((t) => t.turmaId) })));
 });
 
 alunosRouter.post("/", async (req, res) => {
   const d = parse(alunoSchema, req.body);
+  const hash = d.senha ? await bcrypt.hash(d.senha, 10) : null;
   const id = await transaction(async (conn) => {
     const { insertId } = await exec(
-      "INSERT INTO aluno (escola_id, rm, cpf, nome, email) VALUES (?, ?, ?, ?, ?)",
-      [req.sessao.unidadeId, d.rm, d.cpf, d.nome, d.email.toLowerCase()], conn,
+      "INSERT INTO aluno (escola_id, rm, cpf, nome, email, senha_hash) VALUES (?, ?, ?, ?, ?, ?)",
+      [req.sessao.unidadeId, d.rm, d.cpf, d.nome, d.email.toLowerCase(), hash], conn,
     ).catch(alunoRepetido);
     await salvarTurmasAluno(insertId, d, req.sessao.unidadeId, conn);
     return insertId;
   });
-  res.status(201).json({ id, ...d });
+  res.status(201).json({ id, ...alunoSemSenha(d), temSenha: !!hash });
 });
 
 alunosRouter.put("/:id", async (req, res) => {
   const { id } = parse(idParam, req.params);
   const d = parse(alunoSchema, req.body);
+  const hash = d.senha ? await bcrypt.hash(d.senha, 10) : null;
   await transaction(async (conn) => {
     const { affectedRows } = await exec(
-      "UPDATE aluno SET rm = ?, cpf = ?, nome = ?, email = ? WHERE id = ? AND escola_id = ?",
-      [d.rm, d.cpf, d.nome, d.email.toLowerCase(), id, req.sessao.unidadeId], conn,
+      "UPDATE aluno SET rm = ?, cpf = ?, nome = ?, email = ?, senha_hash = COALESCE(?, senha_hash) WHERE id = ? AND escola_id = ?",
+      [d.rm, d.cpf, d.nome, d.email.toLowerCase(), hash, id, req.sessao.unidadeId], conn,
     ).catch(alunoRepetido);
     if (!affectedRows) throw new HttpError(404, "Aluno não encontrado.");
     await salvarTurmasAluno(id, d, req.sessao.unidadeId, conn);
   });
-  res.json({ id, ...d });
+  res.json({ id, ...alunoSemSenha(d) });
 });
 
 alunosRouter.delete("/:id", async (req, res) => {

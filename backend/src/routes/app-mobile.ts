@@ -1,13 +1,16 @@
+import bcrypt from "bcryptjs";
 import { Router } from "express";
 import { z } from "zod";
 import { exec, select, transaction } from "../db.js";
+import { HASH_FALSO, LimiteTentativas } from "../auth.js";
 import { HttpError, idParam, parse } from "../http.js";
 import { DIAS, hhmm, intervaloAula, type Turno } from "../grade/tipos.js";
 import { TURNOS } from "./cadastros.js";
 import { lidasSchema, marcarLidas, notificacoesDoApp } from "./notificacoes.js";
 
-// rotas q o app do professor chama. o login continua no backend do app (spring), q devolve o id do professor,
-// e aqui o app manda esse id. os dados ja vem no formato das telas do app, pra mexer o minimo la.
+// rotas q o app chama. o login do professor continua no backend do app (spring), q devolve o id do professor,
+// e aqui o app manda esse id. o do aluno fica aqui (POST /alunos/login), pq o spring so tem a parte do professor.
+// os dados ja vem no formato das telas do app, pra mexer o minimo la.
 // obs: nao tem token, e o mesmo nivel do GET /professores/{id} q o spring ja tem
 
 const CURTO = ["Seg", "Ter", "Qua", "Qui", "Sex"];
@@ -205,12 +208,161 @@ appRouter.get("/professores/:id/disponibilidade", async (req, res) => {
   res.json(await disponibilidade(id));
 });
 
-// notificacoes q a coordenacao mandou pelo web. o app pergunta de tempos em tempos e marca como lida qnd abre a tela.
-// aluno ainda nao entra no app (o login do spring e so de professor), mas a rota ja fica pronta pra tela de aluno
+// ---------- aluno ----------
+
+// mesma regra do login do professor no spring: codigo da escola + RM + e-mail + senha (a q a coordenacao cadastra no web)
+export const loginAlunoSchema = z.object({
+  codEscola: z.string().trim().min(1, "Informe o código da escola.").max(10),
+  rm: z.string().trim().min(1, "Informe o RM.").max(5),
+  email: z.string().trim().toLowerCase().min(1, "Informe o e-mail.").max(100),
+  senha: z.string().min(1, "Informe a senha.").max(72),
+});
+
+// o app manda o RM e o e-mail, entao da pra ficar chutando senha. 5 erros seguidos travam 15 min, igual o login do web
+export const limiteLoginAluno = new LimiteTentativas();
+
+appRouter.post("/alunos/login", async (req, res) => {
+  const d = parse(loginAlunoSchema, req.body);
+  const chave = `${req.ip}|${d.codEscola}|${d.rm}`;
+  if (limiteLoginAluno.espera(chave)) throw new HttpError(429, "Muitas tentativas com senha errada. Tente de novo mais tarde.");
+  const [a] = await select<{ id: number; nome: string; senhaHash: string | null }>(
+    `SELECT a.id, a.nome, a.senha_hash AS senhaHash FROM aluno a JOIN escola e ON e.id = a.escola_id
+     WHERE e.cod_escola = ? AND a.rm = ? AND LOWER(a.email) = ?`,
+    [d.codEscola, d.rm, d.email],
+  );
+  // compara mesmo sem aluno, pra resposta demorar igual e nao dar pra descobrir RM pelo tempo
+  const senhaCerta = await bcrypt.compare(d.senha, a?.senhaHash ?? HASH_FALSO);
+  if (!a?.senhaHash || !senhaCerta) {
+    limiteLoginAluno.falhou(chave);
+    throw new HttpError(401, "Dados de acesso inválidos.");
+  }
+  limiteLoginAluno.acertou(chave);
+  res.json({ id: a.id, nome: a.nome });
+});
+
 async function alunoDoId(id: number) {
-  const [a] = await select<{ id: number }>("SELECT id FROM aluno WHERE id = ?", [id]);
+  const [a] = await select<{ id: number; nome: string; email: string; rm: string; escola: string; codEscola: string | null }>(
+    `SELECT a.id, a.nome, a.email, a.rm, CONCAT(e.tipo, ' ', e.nome) AS escola, e.cod_escola AS codEscola
+     FROM aluno a JOIN escola e ON e.id = a.escola_id WHERE a.id = ?`, [id],
+  );
   if (!a) throw new HttpError(404, "Aluno não encontrado.");
+  return a;
 }
+
+type TurmaDoAluno = { id: number; codigo: string; curso: string; turno: Turno };
+
+// o aluno pode estar em mais de uma turma (turma_aluno). o app mostra uma so: a primeira q tem grade publicada
+async function turmaDoAluno(alunoId: number) {
+  const [t] = await select<TurmaDoAluno>(
+    `SELECT t.id, t.codigo, c.nome AS curso, t.turno
+     FROM turma_aluno ta JOIN turma t ON t.id = ta.turma_id JOIN curso c ON c.id = t.curso_id
+     WHERE ta.aluno_id = ?
+     ORDER BY EXISTS (SELECT 1 FROM grade_aula ga JOIN grade g ON g.id = ga.grade_id
+                      WHERE ga.turma_id = t.id AND g.status = 'PUBLICADA') DESC, t.codigo
+     LIMIT 1`, [alunoId],
+  );
+  return t ?? null;
+}
+
+const nomeDaTurma = (t: TurmaDoAluno | null) => (t ? `${t.codigo} · ${t.curso}` : "Sem turma");
+
+type AulaDaTurma = {
+  dia: number; ordem: number; turno: Turno; aulasPorDia: number;
+  disciplinaId: number; disciplina: string; sigla: string; professorId: number; professor: string;
+};
+
+async function aulasDaTurma(turmaId: number) {
+  return select<AulaDaTurma>(
+    `SELECT ga.dia, ga.ordem, g.turno, g.aulas_por_dia AS aulasPorDia, d.id AS disciplinaId, d.nome AS disciplina, d.sigla,
+            p.id AS professorId, p.nome AS professor
+     FROM grade_aula ga
+     JOIN grade g ON g.id = ga.grade_id
+     JOIN disciplina d ON d.id = ga.disciplina_id
+     JOIN professor p ON p.id = ga.professor_id
+     WHERE g.status = 'PUBLICADA' AND ga.turma_id = ?
+     ORDER BY ga.dia, ga.ordem`, [turmaId],
+  );
+}
+
+/** aulas seguidas da mesma materia com o mesmo professor viram um bloco so, igual o desenho da grade do app */
+export function blocosDaGrade(aulas: Pick<AulaDaTurma, "dia" | "ordem" | "disciplinaId" | "sigla" | "professorId" | "professor">[]) {
+  const blocos: { dia: number; linhaInicial: number; duracao: number; sigla: string; professor: string }[] = [];
+  const ordenadas = [...aulas].sort((a, b) => a.dia - b.dia || a.ordem - b.ordem);
+  let anterior: (typeof ordenadas)[number] | null = null;
+  for (const a of ordenadas) {
+    const ultimo = blocos.at(-1);
+    const continua = anterior && ultimo && anterior.dia === a.dia && anterior.ordem + 1 === a.ordem
+      && anterior.disciplinaId === a.disciplinaId && anterior.professorId === a.professorId;
+    if (continua) ultimo.duracao++;
+    else blocos.push({ dia: a.dia, linhaInicial: a.ordem, duracao: 1, sigla: a.sigla, professor: `Prof. ${a.professor}` });
+    anterior = a;
+  }
+  return blocos;
+}
+
+// tela inicial e "informacoes pessoais" do aluno: dados dele, da turma e as aulas de hoje
+appRouter.get("/alunos/:id/inicio", async (req, res) => {
+  const { id } = parse(idParam, req.params);
+  const aluno = await alunoDoId(id);
+  const turma = await turmaDoAluno(id);
+  const aulas = turma ? await aulasDaTurma(turma.id) : [];
+  const materias = turma
+    ? await select<{ nome: string }>(
+      `SELECT DISTINCT d.nome FROM turma_disciplina_professor tdp JOIN disciplina d ON d.id = tdp.disciplina_id
+       WHERE tdp.turma_id = ? ORDER BY d.nome`, [turma.id])
+    : [];
+  const hoje = agora(req.query.agora);
+  const minutos = aulas.reduce((total, a) => {
+    const { inicio, fim } = intervaloAula(a.turno, a.ordem);
+    return total + fim - inicio;
+  }, 0);
+
+  res.json({
+    aluno: {
+      id: aluno.id,
+      nome: aluno.nome,
+      turma: nomeDaTurma(turma),
+      email: aluno.email,
+      instituicao: aluno.escola,
+      rm: aluno.rm,
+      codigoEscola: aluno.codEscola ?? "",
+      materias: materias.map((m) => m.nome),
+      gradesDisponiveis: aulas.length > 0,
+      horasSemanais: Math.round(minutos / 60),
+    },
+    hoje: DIAS[hoje.dia] ?? null,
+    aulasDoDia: aulas.filter((a) => a.dia === hoje.dia).map((a) => {
+      const { inicio, fim } = intervaloAula(a.turno, a.ordem);
+      return {
+        id: `${a.dia}-${a.ordem}`,
+        materia: a.disciplina,
+        inicio: hora(inicio),
+        fim: hora(fim),
+        professor: `Prof. ${a.professor}`,
+        cor: CORES[a.disciplinaId % CORES.length],
+        passada: fim <= hoje.minutos,
+      };
+    }),
+  });
+});
+
+// aba Grade do aluno: horarios do turno e os blocos de aula da semana (formato do `BLOCOS` da tela)
+appRouter.get("/alunos/:id/grade", async (req, res) => {
+  const { id } = parse(idParam, req.params);
+  await alunoDoId(id);
+  const turma = await turmaDoAluno(id);
+  const aulas = turma ? await aulasDaTurma(turma.id) : [];
+  // sem grade publicada mostra o quadro do turno vazio
+  const turno = aulas[0]?.turno ?? turma?.turno ?? "MANHA";
+  const linhas = aulas[0]?.aulasPorDia ?? AULAS_NO_QUADRO;
+  res.json({
+    turma: nomeDaTurma(turma),
+    horarios: Array.from({ length: linhas }, (_, ordem) => hhmm(intervaloAula(turno, ordem).inicio)),
+    blocos: blocosDaGrade(aulas),
+  });
+});
+
+// notificacoes q a coordenacao mandou pelo web. o app pergunta de tempos em tempos e marca como lida qnd abre a tela
 
 const DONOS = [
   { quem: "professor", caminho: "/professores/:id", conferir: professorDoId },

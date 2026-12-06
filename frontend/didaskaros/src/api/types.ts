@@ -70,6 +70,10 @@ export interface Aluno {
   nome: string;
   email: string;
   turmaIds: number[];
+  /** a api so conta se tem senha do app, nunca manda a senha */
+  temSenha?: boolean;
+  /** so no formulario: senha nova do app (vazio = mantem) */
+  senha?: string;
 }
 
 export interface Turma {

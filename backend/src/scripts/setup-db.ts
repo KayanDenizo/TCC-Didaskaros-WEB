@@ -124,7 +124,8 @@ for (const [rm, cpf, nome, codigo] of [
   ["24050", "71428793860", "Thiago Martins", "2INFO"],
 ]) {
   const email = `${nome.toLowerCase().normalize("NFD").replace(/[^a-z ]/g, "").replace(" ", ".")}@etec.sp.gov.br`;
-  const aluno = await inserir("INSERT INTO aluno (escola_id, rm, cpf, nome, email) VALUES (?, ?, ?, ?, ?)", [unidade, rm, cpf, nome, email]);
+  // o aluno entra no app com o codigo da escola, o RM, o e-mail e a mesma senha de exemplo dos professores
+  const aluno = await inserir("INSERT INTO aluno (escola_id, rm, cpf, nome, email, senha_hash) VALUES (?, ?, ?, ?, ?, ?)", [unidade, rm, cpf, nome, email, senhaApp]);
   // relacionamento Pertence (turma_aluno): o aluno pode estar em mais de uma turma
   await inserir("INSERT INTO turma_aluno (turma_id, aluno_id) VALUES (?, ?)", [turma[codigo], aluno]);
 }
@@ -133,3 +134,4 @@ await conn.end();
 console.log(`Banco "${env.db.database}" criado e populado.`);
 console.log("Login de exemplo: maria.costa@etec.sp.gov.br / didaskaros123");
 console.log("App do professor: código da escola 263, RM 1001 a 1010, e-mail do professor e a mesma senha (ex: joao.silva@etec.sp.gov.br, RM 1001)");
+console.log("App do aluno: código da escola 263, RM e e-mail do aluno e a mesma senha (ex: gabriel.souza@etec.sp.gov.br, RM 24001)");

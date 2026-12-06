@@ -1,6 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { disponibilidadeSchema, disponiveisDasSelecoes, indisponiveisDe, selecoesDosDisponiveis } from "./app-mobile.js";
+import { blocosDaGrade, disponibilidadeSchema, disponiveisDasSelecoes, indisponiveisDe, loginAlunoSchema, selecoesDosDisponiveis } from "./app-mobile.js";
 
 // o quadro do app tem 3 turnos x 5 dias x 6 aulas
 const TOTAL = 3 * 5 * 6;
@@ -58,5 +58,34 @@ describe("Disponibilidade vinda do app (routes/app-mobile.ts)", () => {
     const selecoes = selecoesDosDisponiveis([...livres]);
     assert.deepEqual(selecoes.sort(), ["IVt", "Sexta", "Terça", "XIIIsx", "manhaT", "noiteSx"].sort());
     assert.deepEqual(disponiveisDasSelecoes(selecoes), livres);
+  });
+});
+
+describe("Login e grade do app do aluno (routes/app-mobile.ts)", () => {
+  const aula = (dia: number, ordem: number, sigla: string, professorId = 1) =>
+    ({ dia, ordem, disciplinaId: sigla.length, sigla, professorId, professor: `Prof${professorId}` });
+
+  test("RF022 · aulas seguidas da mesma matéria com o mesmo professor viram um bloco só", () => {
+    const blocos = blocosDaGrade([aula(0, 1, "MAT"), aula(0, 0, "MAT"), aula(0, 2, "PW")]);
+    assert.deepEqual(blocos, [
+      { dia: 0, linhaInicial: 0, duracao: 2, sigla: "MAT", professor: "Prof. Prof1" },
+      { dia: 0, linhaInicial: 2, duracao: 1, sigla: "PW", professor: "Prof. Prof1" },
+    ]);
+  });
+
+  test("RF022 · não junta com buraco no meio, em dias diferentes nem com professor diferente", () => {
+    assert.equal(blocosDaGrade([aula(0, 0, "MAT"), aula(0, 2, "MAT")]).length, 2);
+    assert.equal(blocosDaGrade([aula(0, 4, "MAT"), aula(1, 0, "MAT")]).length, 2);
+    assert.equal(blocosDaGrade([aula(2, 0, "MAT", 1), aula(2, 1, "MAT", 2)]).length, 2);
+    assert.deepEqual(blocosDaGrade([]), []);
+  });
+
+  test("RF002 · login do aluno pede os 4 campos, tira espaço e deixa o e-mail minúsculo", () => {
+    const d = loginAlunoSchema.parse({ codEscola: " 263 ", rm: "24001 ", email: " Gabriel.Souza@ETEC.sp.gov.br", senha: "didaskaros123" });
+    assert.deepEqual(d, { codEscola: "263", rm: "24001", email: "gabriel.souza@etec.sp.gov.br", senha: "didaskaros123" });
+    for (const campo of ["codEscola", "rm", "email", "senha"]) {
+      assert.equal(loginAlunoSchema.safeParse({ ...d, [campo]: "" }).success, false, campo);
+    }
+    assert.equal(loginAlunoSchema.safeParse({ ...d, rm: "240011" }).success, false);
   });
 });

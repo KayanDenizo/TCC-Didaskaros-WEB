@@ -975,6 +975,92 @@ describe("Notificações para o app (RF016, RF023)", () => {
   });
 });
 
+// o spring do app so conhece professor, entao o login do aluno e a grade dele vem daqui
+describe("App do aluno: login, início e grade da turma (RF002, RF022)", () => {
+  const app = (metodo: string, rota: string, corpo?: unknown) => api(metodo, `/app${rota}`, { corpo, token: null });
+  const entrar = (corpo: object) => app("POST", "/alunos/login", { codEscola: "263", rm: "24001", email: "gabriel.souza@etec.sp.gov.br", senha: "didaskaros123", ...corpo });
+  let gabriel = 0;
+  let turma1DS = 0;
+
+  before(async () => {
+    gabriel = await idDe("aluno", "nome", "Gabriel Souza");
+    turma1DS = await idDe("turma", "codigo", "1DS");
+  });
+
+  test("CT113 aluno entra com código da escola, RM, e-mail e senha (200); o e-mail pode vir com maiúscula e espaço", async () => {
+    const r = await entrar({});
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.json, { id: gabriel, nome: "Gabriel Souza" });
+    assert.equal((await entrar({ email: "  Gabriel.Souza@ETEC.sp.gov.br " })).status, 200);
+  });
+
+  test("CT114 senha errada, outra escola, RM de outro aluno ou aluno sem senha dão 401 com a mesma mensagem; campo vazio dá 400", async () => {
+    const semSenha = await api("POST", "/alunos", { corpo: { rm: "24091", cpf: "47031825644", nome: "Lia Prado", email: "lia.prado@etec.sp.gov.br" } });
+    assert.equal(semSenha.status, 201);
+    assert.equal(semSenha.json.temSenha, false);
+    for (const corpo of [
+      { senha: "senhaErrada" },
+      { codEscola: "999" },
+      { rm: "24002" },
+      { rm: "24091", email: "lia.prado@etec.sp.gov.br" },
+    ]) {
+      const r = await entrar(corpo);
+      assert.equal(r.status, 401, JSON.stringify(corpo));
+      assert.equal(r.json.erro, "Dados de acesso inválidos.");
+    }
+    assert.equal((await entrar({ rm: "" })).status, 400);
+    assert.equal((await api("DELETE", `/alunos/${semSenha.json.id}`)).status, 204);
+  });
+
+  test("CT115 o início traz nome, turma, escola e matérias da turma; aluno que não existe dá 404", async () => {
+    const r = await app("GET", `/alunos/${gabriel}/inicio`);
+    assert.equal(r.status, 200);
+    const a = r.json.aluno;
+    assert.equal(a.nome, "Gabriel Souza");
+    assert.equal(a.turma, "1DS · Desenvolvimento de Sistemas");
+    assert.equal(a.instituicao, "ETEC Uirapuru");
+    assert.deepEqual([a.rm, a.codigoEscola], ["24001", "263"]);
+    assert.ok(a.materias.length > 0);
+    assert.ok(Array.isArray(r.json.aulasDoDia));
+    assert.ok(!/senha/i.test(JSON.stringify(r.json)), "a resposta não pode expor a senha");
+    assert.equal((await app("GET", "/alunos/999999/inicio")).status, 404);
+  });
+
+  test("CT116 a grade é só a publicada da turma, com aulas seguidas da mesma matéria juntas num bloco", async () => {
+    const r = await app("GET", `/alunos/${gabriel}/grade`);
+    assert.equal(r.status, 200);
+    assert.equal(r.json.turma, "1DS · Desenvolvimento de Sistemas");
+    assert.equal(r.json.horarios[0], "07:30");
+    const [{ aulas }] = await sql(
+      "SELECT COUNT(*) AS aulas FROM grade_aula ga JOIN grade g ON g.id = ga.grade_id WHERE g.status = 'PUBLICADA' AND ga.turma_id = ?", [turma1DS]);
+    assert.ok(aulas > 0, "o 1DS precisa ter grade publicada nesse ponto dos testes");
+    // cada aula da grade publicada aparece uma vez, somando a duracao dos blocos
+    assert.equal(r.json.blocos.reduce((s: number, b: any) => s + b.duracao, 0), aulas);
+    for (const b of r.json.blocos) {
+      assert.ok(b.dia >= 0 && b.dia <= 4 && b.linhaInicial >= 0 && b.linhaInicial + b.duracao <= r.json.horarios.length, JSON.stringify(b));
+      assert.match(b.professor, /^Prof\. /);
+    }
+    assert.equal((await app("GET", "/alunos/999999/grade")).status, 404);
+  });
+
+  test("CT117 a coordenação define a senha do app no cadastro do aluno; em branco mantém, curta é recusada (400)", async () => {
+    const corpo = { rm: "24092", cpf: "61302748580", nome: "Caio Prado", email: "caio.prado@etec.sp.gov.br", turmaIds: [turma1DS] };
+    assert.equal((await api("POST", "/alunos", { corpo: { ...corpo, senha: "12345" } })).status, 400);
+    const r = await api("POST", "/alunos", { corpo: { ...corpo, senha: "senhaDoCaio" } });
+    assert.equal(r.status, 201);
+    assert.equal(r.json.temSenha, true);
+    assert.ok(!("senha" in r.json), "a resposta não pode devolver a senha");
+    const caio = { rm: "24092", email: "caio.prado@etec.sp.gov.br", senha: "senhaDoCaio" };
+    assert.equal((await entrar(caio)).status, 200);
+    assert.equal((await api("PUT", `/alunos/${r.json.id}`, { corpo: { ...corpo, senha: "" } })).status, 200);
+    assert.equal((await entrar(caio)).status, 200);
+    const lista = (await api("GET", "/alunos")).json;
+    assert.equal(lista.find((x: any) => x.id === r.json.id).temSenha, true);
+    assert.equal((await api("DELETE", `/alunos/${r.json.id}`)).status, 204);
+    assert.equal((await entrar(caio)).status, 401);
+  });
+});
+
 describe("Isolamento entre escolas (RNF005, RNF007)", () => {
   test("CT67 coordenador de outra escola começa com tudo vazio", async () => {
     const opts = { token: tokenOutraEscola };

@@ -170,7 +170,7 @@ export const limiteLogin = new LimiteTentativas();
 
 // hash de uma senha qualquer: quando o e-mail nao existe, compara com ele mesmo assim,
 // pra resposta demorar o mesmo tanto e nao dar pra descobrir quem tem conta pelo tempo
-const HASH_FALSO = bcrypt.hashSync("didaskaros-hash-falso", 10);
+export const HASH_FALSO = bcrypt.hashSync("didaskaros-hash-falso", 10);
 
 /** professor e aluno tem senha, mas entram pelo app (RF002). ve se o e-mail e a senha sao de um deles */
 async function contaDoApp(email: string, senha: string) {

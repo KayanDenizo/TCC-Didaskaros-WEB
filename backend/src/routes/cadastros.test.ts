@@ -121,6 +121,14 @@ describe("Cadastro de alunos (routes/cadastros.ts)", () => {
     recusa(alunoSchema.safeParse({ ...aluno, nome: "A".repeat(101) }));
     recusa(alunoSchema.safeParse({ ...aluno, email: `${"a".repeat(95)}@etec.sp.gov.br` }));
   });
+
+  test("RF002 · senha do app é opcional (em branco mantém a atual), mas se vier tem de 6 a 72 caracteres", () => {
+    assert.equal(alunoSchema.parse(aluno).senha, "");
+    ok(alunoSchema.safeParse({ ...aluno, senha: "" }));
+    ok(alunoSchema.safeParse({ ...aluno, senha: "123456" }));
+    recusa(alunoSchema.safeParse({ ...aluno, senha: "12345" }));
+    recusa(alunoSchema.safeParse({ ...aluno, senha: "a".repeat(73) }));
+  });
 });
 
 describe("Pontuação CPS do professor (routes/cadastros.ts)", () => {
