@@ -869,6 +869,112 @@ describe("App do professor: login, grade e disponibilidade (RF019, RF020)", () =
   });
 });
 
+// aqui a grade B (publicada la em cima) tem o Joao e a Maria Santos dando aula no 1DS
+describe("Notificações para o app (RF016, RF023)", () => {
+  const app = (metodo: string, rota: string, corpo?: unknown) => api(metodo, `/app${rota}`, { corpo, token: null });
+  const enviar = (corpo: object) => api("POST", "/notificacoes", { corpo: { titulo: "Aviso", mensagem: "Texto do aviso", ...corpo } });
+  let turma1DS = 0;
+  let joao = 0;
+  let mariaSantos = 0;
+  let lucas = 0;
+  let enviada = 0;
+
+  before(async () => {
+    turma1DS = await idDe("turma", "codigo", "1DS");
+    joao = await idDe("professor", "nome", "João Silva");
+    mariaSantos = await idDe("professor", "nome", "Maria Santos");
+    lucas = await idDe("professor", "nome", "Lucas Ramos");
+  });
+
+  test("CT106 mandar pra uma turma chega em quem dá aula nela na grade publicada", async () => {
+    const opcoes = (await api("GET", "/notificacoes/destinatarios")).json;
+    const t = opcoes.PROFESSOR.turmas.find((x: any) => x.id === turma1DS);
+    assert.deepEqual([...t.pessoaIds].sort(), [joao, mariaSantos].sort());
+
+    const r = await enviar({ publico: "PROFESSOR", turmaIds: [turma1DS], titulo: "Reunião pedagógica na quinta" });
+    assert.equal(r.status, 201);
+    assert.equal(r.json.destinatarios, 2);
+    assert.equal(r.json.alvo, "1DS");
+    enviada = r.json.id;
+    const dest = await sql("SELECT professor_id FROM notificacao_destinatario WHERE notificacao_id = ? ORDER BY professor_id", [enviada]);
+    assert.deepEqual(dest.map((d) => d.professor_id), [joao, mariaSantos].sort((a, b) => a - b));
+  });
+
+  test("CT107 sem destinatário, sem título, turma de fora ou turma sem ninguém é recusado (400) e nada é gravado", async () => {
+    const [{ antes }] = await sql("SELECT COUNT(*) AS antes FROM notificacao");
+    const turmaSemProfessor = await idDe("turma", "codigo", "2INFO");
+    for (const [corpo, campo] of [
+      [{ publico: "PROFESSOR" }, "destinatarios"],
+      [{ publico: "PROFESSOR", todos: true, titulo: "  " }, "titulo"],
+      [{ publico: "PROFESSOR", turmaIds: [999999] }, "destinatarios"],
+      [{ publico: "PROFESSOR", turmaIds: [turmaSemProfessor] }, "destinatarios"],
+      [{ publico: "PROFESSOR", pessoaIds: [999999] }, "destinatarios"],
+      [{ publico: "PROFESSOR", todos: true, enviarEm: Date.now() - 1000 }, "enviarEm"],
+    ] as const) {
+      const r = await enviar(corpo);
+      assert.equal(r.status, 400, JSON.stringify(corpo));
+      assert.equal(r.json.campo, campo, JSON.stringify(corpo));
+    }
+    const [{ depois }] = await sql("SELECT COUNT(*) AS depois FROM notificacao");
+    assert.equal(depois, antes);
+  });
+
+  test("CT108 o app do professor recebe com data, autor e cargo; quem não é da turma não recebe", async () => {
+    const r = await app("GET", `/professores/${joao}/notificacoes`);
+    assert.equal(r.status, 200);
+    assert.equal(r.json.naoLidas, 1);
+    const n = r.json.notificacoes[0];
+    assert.equal(n.titulo, "Reunião pedagógica na quinta");
+    assert.match(n.data, /^\d{2}\/\d{2}\/\d{4}$/);
+    assert.deepEqual(n.autor, { nome: "Maria Costa", cargo: "Coordenação" });
+    assert.equal(n.lida, false);
+    assert.equal((await app("GET", `/professores/${lucas}/notificacoes`)).json.notificacoes.length, 0);
+    assert.equal((await app("GET", "/professores/999999/notificacoes")).status, 404);
+  });
+
+  test("CT109 abrir no app marca como lida e o web passa a contar quem leu", async () => {
+    const r = await app("PUT", `/professores/${joao}/notificacoes/lidas`, {});
+    assert.equal(r.status, 200);
+    assert.equal(r.json.naoLidas, 0);
+    const lista = (await api("GET", "/notificacoes")).json;
+    const n = lista.find((x: any) => x.id === enviada);
+    assert.deepEqual([n.lidas, n.destinatarios, n.agendada], [1, 2, false]);
+    // a da Maria Santos continua sem ler
+    assert.equal((await app("GET", `/professores/${mariaSantos}/notificacoes`)).json.naoLidas, 1);
+  });
+
+  test("CT110 agendada não chega no app antes da hora e pode ser cancelada; a que já saiu não (409)", async () => {
+    const r = await enviar({ publico: "PROFESSOR", pessoaIds: [lucas], titulo: "Conselho de classe", enviarEm: Date.now() + 3600_000 });
+    assert.equal(r.status, 201);
+    assert.equal(r.json.agendada, true);
+    assert.equal((await app("GET", `/professores/${lucas}/notificacoes`)).json.notificacoes.length, 0);
+    assert.equal((await api("GET", "/notificacoes")).json.find((x: any) => x.id === r.json.id).agendada, true);
+    assert.equal((await api("DELETE", `/notificacoes/${r.json.id}`)).status, 204);
+    assert.equal((await api("DELETE", `/notificacoes/${enviada}`)).status, 409);
+  });
+
+  test("CT111 aviso pra todos os alunos chega no app do aluno; aluno que não existe dá 404", async () => {
+    const r = await enviar({ publico: "ALUNO", todos: true, titulo: "Sem aula na sexta" });
+    assert.equal(r.status, 201);
+    const [{ total }] = await sql("SELECT COUNT(*) AS total FROM aluno WHERE escola_id = (SELECT escola_id FROM turma WHERE id = ?)", [turma1DS]);
+    assert.equal(r.json.destinatarios, total);
+    const gabriel = await idDe("aluno", "nome", "Gabriel Souza");
+    const caixa = (await app("GET", `/alunos/${gabriel}/notificacoes`)).json;
+    assert.equal(caixa.notificacoes[0].titulo, "Sem aula na sexta");
+    assert.equal((await app("GET", `/professores/${joao}/notificacoes`)).json.notificacoes.some((n: any) => n.titulo === "Sem aula na sexta"), false);
+    assert.equal((await app("GET", "/alunos/999999/notificacoes")).status, 404);
+  });
+
+  test("CT112 coordenador de outra escola não vê, não cancela e não manda pra turma daqui", async () => {
+    const opts = { token: tokenOutraEscola };
+    assert.deepEqual((await api("GET", "/notificacoes", opts)).json, []);
+    assert.equal((await api("DELETE", `/notificacoes/${enviada}`, opts)).status, 404);
+    const r = await api("POST", "/notificacoes", { ...opts, corpo: { publico: "PROFESSOR", turmaIds: [turma1DS], titulo: "x", mensagem: "y" } });
+    assert.equal(r.status, 400);
+    assert.equal((await api("GET", "/notificacoes", { token: null })).status, 401);
+  });
+});
+
 describe("Isolamento entre escolas (RNF005, RNF007)", () => {
   test("CT67 coordenador de outra escola começa com tudo vazio", async () => {
     const opts = { token: tokenOutraEscola };

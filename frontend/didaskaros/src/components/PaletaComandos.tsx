@@ -40,6 +40,7 @@ export function PaletaComandos() {
       { id: "alunos", label: "Alunos", grupo: "Páginas", icon: "Capelo", termos: "estudantes matricula rm", executar: ir("/alunos") },
       { id: "disciplinas", label: "Disciplinas", grupo: "Páginas", icon: "Book", termos: "materias", executar: ir("/disciplinas") },
       { id: "salas", label: "Salas", grupo: "Páginas", icon: "Door", termos: "laboratorios", executar: ir("/salas") },
+      { id: "notificacoes", label: "Notificações", grupo: "Páginas", icon: "Bell", termos: "avisos comunicado mensagem enviar app celular", executar: ir("/notificacoes") },
       { id: "configuracoes", label: "Configurações", grupo: "Páginas", icon: "Settings", termos: "ajustes preferencias sistema", executar: ir("/configuracoes") },
       { id: "nova-grade", label: "Gerar nova grade com IA", grupo: "Ações", icon: "Zap", termos: "criar montar", executar: ir("/gerar-grade") },
       { id: "imprimir", label: "Ver grade publicada para imprimir", grupo: "Ações", icon: "Printer", termos: "pdf imprimir", executar: ir("/grades") },

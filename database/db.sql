@@ -227,3 +227,37 @@ CREATE TABLE grade_aula (
   FOREIGN KEY (sala_id)       REFERENCES sala(id),
   INDEX ix_grade_slot (grade_id, dia, ordem)
 );
+
+-- avisos q a coordenacao manda pro app (RF016 comunicados, RF023 aviso no celular).
+-- publico diz se vai pra professor ou pra aluno. enviar_em no futuro = agendada, o app so ve dps dessa hora.
+-- alvo e so o texto de pra quem foi ("1DS e 2DS", "todos"), quem recebe de verdade ta na tabela de baixo
+CREATE TABLE notificacao (
+  id              INT AUTO_INCREMENT PRIMARY KEY,
+  escola_id       INT NOT NULL,
+  coordenador_id  INT NULL,
+  publico         ENUM('PROFESSOR','ALUNO') NOT NULL,
+  titulo          VARCHAR(80)   NOT NULL,
+  mensagem        VARCHAR(1000) NOT NULL,
+  alvo            VARCHAR(200)  NOT NULL,
+  enviar_em       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  criado_em       TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX ix_notificacao_escola (escola_id, enviar_em),
+  FOREIGN KEY (escola_id)      REFERENCES escola(id),
+  FOREIGN KEY (coordenador_id) REFERENCES coordenador(id) ON DELETE SET NULL
+);
+
+-- quem recebe cada notificacao (professor OU aluno). lida_em fica nulo ate a pessoa abrir no app
+CREATE TABLE notificacao_destinatario (
+  id              INT AUTO_INCREMENT PRIMARY KEY,
+  notificacao_id  INT NOT NULL,
+  professor_id    INT NULL,
+  aluno_id        INT NULL,
+  lida_em         TIMESTAMP NULL DEFAULT NULL,
+  UNIQUE KEY uq_destinatario_professor (notificacao_id, professor_id),
+  UNIQUE KEY uq_destinatario_aluno (notificacao_id, aluno_id),
+  INDEX ix_destinatario_professor (professor_id),
+  INDEX ix_destinatario_aluno (aluno_id),
+  FOREIGN KEY (notificacao_id) REFERENCES notificacao(id) ON DELETE CASCADE,
+  FOREIGN KEY (professor_id)   REFERENCES professor(id)   ON DELETE CASCADE,
+  FOREIGN KEY (aluno_id)       REFERENCES aluno(id)       ON DELETE CASCADE
+);

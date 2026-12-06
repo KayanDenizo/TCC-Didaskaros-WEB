@@ -6,6 +6,7 @@ import { alunosRouter, disciplinasRouter, professoresRouter, salasRouter, turmas
 import { gradesRouter } from "./routes/grades.js";
 import { appRouter } from "./routes/app-mobile.js";
 import { painelRouter } from "./routes/painel.js";
+import { notificacoesRouter } from "./routes/notificacoes.js";
 import { recuperarSenhaRouter } from "./recuperar-senha.js";
 
 export const app = express();
@@ -25,6 +26,7 @@ app.use("/api/salas", requireAuth, salasRouter);
 app.use("/api/professores", requireAuth, professoresRouter);
 app.use("/api/turmas", requireAuth, turmasRouter);
 app.use("/api/alunos", requireAuth, alunosRouter);
+app.use("/api/notificacoes", requireAuth, notificacoesRouter);
 // app do professor (celular): sem o token da coordenacao, ver routes/app-mobile.ts
 app.use("/api/app", appRouter);
 app.use("/api/grades", requireAuth, gradesRouter);

@@ -196,3 +196,29 @@ export interface Painel {
   gradesRecentes: (Omit<GradeResumo, "totalAulas" | "totalTurmas" | "modelo">)[];
   professores: { id: number; nome: string; disciplinas: string | null; aulasSemana: number }[];
 }
+
+export type PublicoNotificacao = "PROFESSOR" | "ALUNO";
+
+/** uma notificacao enviada (ou agendada) pela coordenacao */
+export interface Notificacao {
+  id: number;
+  publico: PublicoNotificacao;
+  titulo: string;
+  mensagem: string;
+  /** pra quem foi, em texto: "1DS e 2DS", "todos" */
+  alvo: string;
+  /** quando sai (ou saiu), em ms */
+  enviarEm: number;
+  agendada: boolean;
+  destinatarios: number;
+  /** quantos ja abriram no app */
+  lidas: number;
+  autor: string | null;
+}
+
+export interface OpcoesDestinatario {
+  turmas: { id: number; codigo: string; rotulo: string; pessoaIds: number[] }[];
+  pessoas: { id: number; nome: string; detalhe: string | null }[];
+}
+
+export type Destinatarios = Record<PublicoNotificacao, OpcoesDestinatario>;

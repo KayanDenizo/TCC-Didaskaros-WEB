@@ -44,6 +44,12 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     res.status(413).json({ erro: "O corpo da requisição passou do limite de 1 MB." });
     return;
   }
+  // banco antigo q o atualizar-banco nao conseguiu arrumar (usuario sem permissao de CREATE)
+  if (err?.code === "ER_NO_SUCH_TABLE") {
+    console.error(err.sqlMessage);
+    res.status(503).json({ erro: "O banco está desatualizado. Suba o backend uma vez com o usuário root do MySQL pra criar as tabelas novas." });
+    return;
+  }
   if (err?.code === "ECONNREFUSED") {
     res.status(503).json({ erro: "Banco de dados indisponível. Verifique se o MySQL está rodando." });
     return;

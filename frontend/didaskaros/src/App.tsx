@@ -10,6 +10,7 @@ import Grades from "./pages/Grades";
 import Landing from "./pages/Landing";
 import LandingAntes from "./pages/LandingAntes";
 import Login from "./pages/Login";
+import Notificacoes from "./pages/Notificacoes";
 import Painel from "./pages/Painel";
 import Perfil from "./pages/Perfil";
 import Professores from "./pages/Professores";
@@ -39,6 +40,7 @@ const router = createBrowserRouter([
         pagina("/alunos", <Alunos />, { title: "Alunos", section: "Cadastros" }),
         pagina("/disciplinas", <Disciplinas />, { title: "Disciplinas", section: "Cadastros" }),
         pagina("/salas", <Salas />, { title: "Salas", section: "Cadastros" }),
+        pagina("/notificacoes", <Notificacoes />, { title: "Notificações", section: "Comunicação" }),
         pagina("/perfil", <Perfil />, { title: "Meu Perfil", section: "Conta" }),
         pagina("/configuracoes", <Configuracoes />, { title: "Configurações", section: "Sistema" }),
       ],

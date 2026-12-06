@@ -4,6 +4,7 @@ import { exec, select, transaction } from "../db.js";
 import { HttpError, idParam, parse } from "../http.js";
 import { DIAS, hhmm, intervaloAula, type Turno } from "../grade/tipos.js";
 import { TURNOS } from "./cadastros.js";
+import { lidasSchema, marcarLidas, notificacoesDoApp } from "./notificacoes.js";
 
 // rotas q o app do professor chama. o login continua no backend do app (spring), q devolve o id do professor,
 // e aqui o app manda esse id. os dados ja vem no formato das telas do app, pra mexer o minimo la.
@@ -203,6 +204,35 @@ appRouter.get("/professores/:id/disponibilidade", async (req, res) => {
   const { id } = parse(idParam, req.params);
   res.json(await disponibilidade(id));
 });
+
+// notificacoes q a coordenacao mandou pelo web. o app pergunta de tempos em tempos e marca como lida qnd abre a tela.
+// aluno ainda nao entra no app (o login do spring e so de professor), mas a rota ja fica pronta pra tela de aluno
+async function alunoDoId(id: number) {
+  const [a] = await select<{ id: number }>("SELECT id FROM aluno WHERE id = ?", [id]);
+  if (!a) throw new HttpError(404, "Aluno não encontrado.");
+}
+
+const DONOS = [
+  { quem: "professor", caminho: "/professores/:id", conferir: professorDoId },
+  { quem: "aluno", caminho: "/alunos/:id", conferir: alunoDoId },
+] as const;
+
+for (const { quem, caminho, conferir } of DONOS) {
+  appRouter.get(`${caminho}/notificacoes`, async (req, res) => {
+    const { id } = parse(idParam, req.params);
+    await conferir(id);
+    res.json(await notificacoesDoApp(quem, id));
+  });
+
+  // sem `ids` marca todas as q ja chegaram
+  appRouter.put(`${caminho}/notificacoes/lidas`, async (req, res) => {
+    const { id } = parse(idParam, req.params);
+    const { ids } = parse(lidasSchema, req.body ?? {});
+    await conferir(id);
+    await marcarLidas(quem, id, ids);
+    res.json(await notificacoesDoApp(quem, id));
+  });
+}
 
 // troca a disponibilidade do professor. o web le da mesma tabela, entao aparece la na hora
 appRouter.put("/professores/:id/disponibilidade", async (req, res) => {

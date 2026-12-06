@@ -25,6 +25,7 @@ const NAV: { section: string; items: { label: string; icon: IconName; to: string
       { label: "Salas", icon: "Door", to: "/salas" },
     ],
   },
+  { section: "Comunicação", items: [{ label: "Notificações", icon: "Bell", to: "/notificacoes" }] },
   { section: "Sistema", items: [{ label: "Configurações", icon: "Settings", to: "/configuracoes" }] },
 ];
 
@@ -86,7 +87,7 @@ export function Sidebar() {
         )}
         {NAV.map((group) => (
           <div key={group.section}>
-            <p className="text-[10px] font-semibold tracking-[1.4px] text-white/30 uppercase px-3 pt-5 pb-2">{group.section}</p>
+            <p className="text-[10px] font-semibold tracking-[1.4px] text-white/30 uppercase px-3 pt-3.5 pb-2">{group.section}</p>
             {group.items.map((item) => {
               const Icon = Icons[item.icon];
               return (
