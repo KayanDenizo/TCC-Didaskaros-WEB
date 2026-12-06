@@ -3,6 +3,7 @@ import { api, campoDoErro, mensagemErro } from "../api/client";
 import type { Destinatarios, Notificacao, OpcoesDestinatario, PublicoNotificacao } from "../api/types";
 import { Field, Input, TextArea } from "../components/form";
 import { Icons } from "../components/icons";
+import { Logo } from "../components/Logo";
 import { Alert, Button, Card, CardHeader, Empty, PageHeader, Skeleton } from "../components/ui";
 import { useApi } from "../hooks/useApi";
 
@@ -199,8 +200,7 @@ function Celular({ titulo, mensagem }: { titulo: string; mensagem: string }) {
         <p className="mt-2 text-center text-[11px] font-medium text-white/70">{data}</p>
         <div className="mx-2.5 mt-7 rounded-2xl bg-white/95 p-3">
           <div className="flex items-center gap-1.5">
-            <span className="grid h-4 w-4 place-items-center rounded-[5px] bg-[#1E4DA1] text-[9px] font-bold text-white">D</span>
-            <span className="text-[10px] font-semibold tracking-wide text-gray-500">DIDÁSKAROS</span>
+            <Logo cor="#0F172A" className="w-[72px]" />
             <span className="ml-auto text-[10px] text-gray-400">agora</span>
           </div>
           <p className={`mt-1.5 break-words text-[12px] font-bold leading-snug ${titulo ? "text-gray-900" : "text-gray-400"}`}>{titulo || "Título da notificação"}</p>
