@@ -54,7 +54,7 @@ function SeloGeracao({ status }: { status: StatusGeracao }) {
   return <span className={`${base} bg-white/10 text-blue-100 ring-white/10`}>IA</span>;
 }
 
-export function Sidebar() {
+export function Sidebar({ aberto = false, onFechar }: { aberto?: boolean; onFechar?: () => void }) {
   const { usuario, sair } = useAuth();
   const { pathname } = useLocation();
   const statusGeracao = statusDe(useGeracao());
@@ -65,20 +65,42 @@ export function Sidebar() {
   const [marcador, setMarcador] = useState<{ top: number; height: number } | null>(null);
 
   // o destaque do item ativo desliza ate o link da pagina atual
+  // (e recalcula quando a janela muda de altura, pq os itens encolhem em tela baixa)
   useLayoutEffect(() => {
-    const ativo = [...links.current].find(([to]) => pathname.startsWith(to))?.[1];
-    setMarcador(ativo ? { top: ativo.offsetTop, height: ativo.offsetHeight } : null);
+    const medir = () => {
+      const ativo = [...links.current].find(([to]) => pathname.startsWith(to))?.[1];
+      setMarcador(ativo ? { top: ativo.offsetTop, height: ativo.offsetHeight } : null);
+    };
+    medir();
+    window.addEventListener("resize", medir);
+    return () => window.removeEventListener("resize", medir);
   }, [pathname]);
 
+  // gaveta aberta: Esc fecha
+  useEffect(() => {
+    if (!aberto) return;
+    const tecla = (e: KeyboardEvent) => { if (e.key === "Escape") onFechar?.(); };
+    window.addEventListener("keydown", tecla);
+    return () => window.removeEventListener("keydown", tecla);
+  }, [aberto, onFechar]);
+
   return (
-    <aside className="sidebar transicao-menu fixed left-0 top-0 bottom-0 w-60 flex flex-col z-50 print:hidden">
-      <div className="px-5 h-[60px] border-b border-white/[0.08] flex items-center">
+    <>
+    {/* fundo escuro atras da gaveta (so em tela estreita) */}
+    <div aria-hidden onClick={onFechar}
+      className={`fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] transition-opacity duration-300 lg:hidden print:hidden ${aberto ? "opacity-100" : "pointer-events-none opacity-0"}`} />
+    <aside className={`sidebar transicao-menu fixed left-0 top-0 bottom-0 w-60 flex flex-col z-50 print:hidden transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:translate-x-0 ${aberto ? "translate-x-0 shadow-2xl" : "-translate-x-full"}`}>
+      <div className="px-5 h-[60px] shrink-0 border-b border-white/[0.08] flex items-center">
         <Link to="/painel" aria-label="Ir para o Painel Principal" className="cursor-pointer rounded-md">
           <Logo className="brand-mark w-32 select-none" />
         </Link>
+        <button type="button" onClick={onFechar} aria-label="Fechar menu"
+          className="ml-auto grid h-8 w-8 place-items-center rounded-lg text-white/60 transition-colors hover:bg-white/10 hover:text-white lg:hidden">
+          <Icons.X />
+        </button>
       </div>
 
-      <nav className="relative flex-1 px-3 py-2 overflow-y-auto">
+      <nav className="sidebar-nav relative flex-1 min-h-0 px-3 py-1 overflow-y-auto">
         {marcador && (
           <span aria-hidden className="nav-marker absolute left-3 right-3 rounded-xl bg-white/[0.09] ring-1 ring-inset ring-white/[0.08] shadow-[0_8px_24px_-12px_rgba(0,0,0,0.5)] pointer-events-none"
             style={{ top: marcador.top, height: marcador.height }}>
@@ -87,13 +109,13 @@ export function Sidebar() {
         )}
         {NAV.map((group) => (
           <div key={group.section}>
-            <p className="text-[10px] font-semibold tracking-[1.4px] text-white/30 uppercase px-3 pt-3.5 pb-2">{group.section}</p>
+            <p className="nav-secao text-[10px] font-semibold tracking-[1.4px] text-white/30 uppercase">{group.section}</p>
             {group.items.map((item) => {
               const Icon = Icons[item.icon];
               return (
                 <NavLink key={item.to} to={item.to}
                   ref={(el) => { if (el) links.current.set(item.to, el); else links.current.delete(item.to); }}
-                  className={({ isActive }) => `group relative flex items-center gap-3 rounded-xl px-3 py-2.5 my-0.5 text-[13px] outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-blue-300/60 ${isActive
+                  className={({ isActive }) => `nav-item group relative flex items-center gap-3 rounded-xl text-[13px] outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-blue-300/60 ${isActive
                     ? "text-white font-semibold"
                     : "text-white/55 hover:text-white hover:bg-white/[0.04]"}`}>
                   {({ isActive }) => (
@@ -111,7 +133,7 @@ export function Sidebar() {
       </nav>
 
       {/* conta fica no rodape */}
-      <div className="m-3 rounded-2xl bg-white/[0.05] ring-1 ring-inset ring-white/[0.07] p-2.5">
+      <div className="sidebar-conta shrink-0 m-3 rounded-2xl bg-white/[0.05] ring-1 ring-inset ring-white/[0.07] p-2.5">
         <div className="flex items-center gap-2.5 px-1">
           <div className="relative w-9 h-9 rounded-full bg-blue-600 flex items-center justify-center text-white text-xs font-bold shrink-0">
             {iniciais(usuario?.nome ?? "")}
@@ -128,5 +150,6 @@ export function Sidebar() {
         </div>
       </div>
     </aside>
+    </>
   );
 }

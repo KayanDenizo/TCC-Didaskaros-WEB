@@ -40,7 +40,9 @@ export const Icons = {
   Refresh: icon(<><path d="M23 4v6h-6M1 20v-6h6" /><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15" /></>),
   Shield: icon(<><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="M9 12l2 2 4-4" /></>),
   Upload: icon(<><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" /><polyline points="17 8 12 3 7 8" /><path d="M12 3v12" /></>),
-  Zap: icon(<path d="M13 2L3 14h9l-1 8 10-12h-9z" />),
+  Menu: icon(<path d="M4 6h16M4 12h16M4 18h16" />),
+  X: icon(<path d="M18 6L6 18M6 6l12 12" />),
+  Zap:icon(<path d="M13 2L3 14h9l-1 8 10-12h-9z" />),
 };
 
 export type IconName = keyof typeof Icons;
