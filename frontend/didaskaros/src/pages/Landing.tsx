@@ -781,7 +781,8 @@ function Explosao() {
 
   return (
     <section ref={ref} data-fixo className={`explosao relative h-[300vh] bg-background ${aberto ? "aberta" : ""}`}>
-      <div className="sticky top-0 flex h-svh flex-col items-center justify-center overflow-hidden px-6">
+      {/* pt-24 desconta o menu fixo do topo, senao o titulo ficava escondido atras dele */}
+      <div className="sticky top-0 flex h-svh flex-col items-center justify-center overflow-hidden px-6 pb-6 pt-24">
         <div className="explosao-titulo mx-auto max-w-3xl text-center">
           <p className="text-sm font-semibold text-brand">Por dentro da plataforma</p>
           <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
@@ -790,7 +791,8 @@ function Explosao() {
           <p className="mt-3 text-base text-muted-foreground">Role para desmontar a plataforma camada por camada.</p>
         </div>
 
-        <div className="explosao-palco relative mt-6 aspect-[16/10] w-[min(78vw,720px)] sm:mt-10">
+        {/* a largura tb depende da altura da tela, pra titulo, telas e botoes caberem juntos no notebook */}
+        <div className="explosao-palco relative mt-6 aspect-[16/10] w-[min(78vw,720px,calc((100svh-400px)*1.6))] sm:mt-8">
           <div className="explosao-pilha absolute inset-0">
             {CAMADAS_EXPLOSAO.map((c, i) => {
               const centro = i === ativa;
@@ -822,7 +824,7 @@ function Explosao() {
         </div>
 
         {/* botoes do carrossel, so aparecem dps q as telas abrem */}
-        <div className="explosao-controles mt-10 flex flex-col items-center gap-4 sm:mt-14" aria-hidden={!aberto}>
+        <div className="explosao-controles mt-8 flex flex-col items-center gap-4 sm:mt-10" aria-hidden={!aberto}>
           <p key={ativa} className="explosao-nome text-center text-sm font-semibold text-ink sm:text-base">
             <span className="text-brand">{CAMADAS_EXPLOSAO[ativa].etapa}</span>
             <span className="mx-2 text-muted-foreground">·</span>
@@ -864,9 +866,6 @@ function Explosao() {
           </div>
         </div>
 
-        <div className="explosao-trilho absolute bottom-6 left-1/2 h-1 w-40 -translate-x-1/2 overflow-hidden rounded-full bg-ink/10" aria-hidden>
-          <div className="h-full origin-left rounded-full bg-ink" />
-        </div>
       </div>
     </section>
   );

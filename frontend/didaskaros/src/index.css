@@ -586,6 +586,7 @@ html {
   from { opacity: 0; transform: translateY(6px); filter: blur(4px); }
   to { opacity: 1; transform: none; filter: none; }
 }
+/* barrinha de progresso: so a /landing-antes usa, a landing atual tirou pq ficava em cima dos botoes */
 .explosao-trilho > div {
   transform: scaleX(var(--f));
 }
