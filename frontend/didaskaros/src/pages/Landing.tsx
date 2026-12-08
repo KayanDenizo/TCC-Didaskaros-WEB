@@ -34,13 +34,13 @@ import {
 } from "lucide-react";
 import { AnimatedNumber } from "../components/AnimatedNumber";
 import { Logo } from "../components/Logo";
+import { TelaAppCelular } from "../components/TelaAppCelular";
 import { useReveal } from "../hooks/useReveal";
 import { useEfeitosLanding } from "../hooks/useEfeitosLanding";
 import shotGrades from "../assets/landing/app-grades.jpg";
 import shotProfessores from "../assets/landing/app-professores.jpg";
 import shotPainel from "../assets/landing/app-painel.jpg";
 import shotGerarGrade from "../assets/landing/app-gerar-grade.jpg";
-import shotMobile from "../assets/landing/screen-mobile.png";
 
 // header
 const LINKS_NAV = [
@@ -148,19 +148,19 @@ function JanelaApp({ src, alt, url, eager }: { src: string; alt: string; url: st
   );
 }
 
-// print do app mobile dentro de um celular
-function Celular({ src, alt }: { src: string; alt: string }) {
+// tela do app mobile dentro de um iphone. a moldura e de titanio escuro com a borda
+// preta fina, a ilha dinamica e a barra de status ficam no svg da tela (TelaAppCelular)
+function Celular({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative mx-auto w-full max-w-[290px]">
-      {/* botoes da lateral */}
-      <span className="absolute -left-[3px] top-[22%] h-10 w-[3px] rounded-l-sm bg-[#1f2330]" />
-      <span className="absolute -left-[3px] top-[32%] h-16 w-[3px] rounded-l-sm bg-[#1f2330]" />
-      <span className="absolute -right-[3px] top-[28%] h-20 w-[3px] rounded-r-sm bg-[#1f2330]" />
-      <div className="rounded-[2.75rem] bg-[#1f2330] p-[10px] shadow-float ring-1 ring-ink/20">
-        <div className="relative overflow-hidden rounded-[2.1rem] bg-white">
-          {/* camera */}
-          <span className="absolute left-1/2 top-[7px] z-10 h-3 w-3 -translate-x-1/2 rounded-full bg-[#0b0d12] ring-2 ring-[#1f2330]" />
-          <img src={src} alt={alt} width={1041} height={2235} loading="lazy" className="block w-full" />
+      {/* esquerda: botao de acao, volume + e volume -. direita: botao lateral */}
+      <span className="absolute -left-[2px] top-[15%] h-7 w-[3px] rounded-l-[2px] bg-[#3d3d42]" />
+      <span className="absolute -left-[2px] top-[23%] h-11 w-[3px] rounded-l-[2px] bg-[#3d3d42]" />
+      <span className="absolute -left-[2px] top-[31%] h-11 w-[3px] rounded-l-[2px] bg-[#3d3d42]" />
+      <span className="absolute -right-[2px] top-[25%] h-16 w-[3px] rounded-r-[2px] bg-[#3d3d42]" />
+      <div className="rounded-[3.1rem] bg-[#4b4b51] p-[2.5px] shadow-float ring-1 ring-ink/20">
+        <div className="rounded-[2.95rem] bg-[#050506] p-[7px]">
+          <div className="relative overflow-hidden rounded-[2.5rem] bg-white">{children}</div>
         </div>
       </div>
     </div>
@@ -923,13 +923,14 @@ function Mockups() {
       eyebrow: "Aplicativo Mobile",
       title: "Central na palma da mão",
       desc: "Professores e alunos recebem o horário atualizado, notificações e avisos institucionais no celular.",
-      img: shotMobile,
+      img: "",
       url: "",
       reverse: true,
       portrait: true,
       itens: ["Grade publicada no celular", "Avisos da coordenação", "Para professores e alunos"],
       etiquetas: (
-        <Etiqueta className="-left-16 top-[15%] [--z:80px]">
+        // fica embaixo pra nao tampar o "Ola, professor" da tela do app
+        <Etiqueta className="-left-16 bottom-[16%] [--z:80px]">
           <span className="grid h-7 w-7 place-items-center rounded-lg bg-ink/5 text-ink">
             <Bell className="h-3.5 w-3.5" />
           </span>
@@ -975,7 +976,9 @@ function Mockups() {
                 <div data-rolagem className="rola-3d" style={{ "--lado": r.reverse ? 1 : -1 } as React.CSSProperties}>
                   {r.portrait ? (
                     <Inclinavel max={10} className="mx-auto max-w-[290px]">
-                      <Celular src={r.img} alt={r.title} />
+                      <Celular>
+                        <TelaAppCelular />
+                      </Celular>
                       {r.etiquetas}
                     </Inclinavel>
                   ) : (
